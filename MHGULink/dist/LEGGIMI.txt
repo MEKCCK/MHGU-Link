@@ -292,12 +292,12 @@ sessioni, anche con l'host Azahar). Si comincia dalla serata TFH (passo 2: le us
 
 1. I FILE DI QUESTA CARTELLA
 ---------------------------------------------------------------------------------------------------------------------------
-  MHGULink.cia             3.026.880 byte   md5 60f041ab062fba0c9dc1b62e1c3123ba    MHGU-Link come app installabile (FBI): Title ID 000400000F83D200, versione 1.1.4,
+  MHGULink.cia             3.043.264 byte   md5 e5664c42e0d6d1a3d269e38d1c47cdea    MHGU-Link come app installabile (FBI): Title ID 000400000F83D200, versione 1.1.4,
                                                                              costruita dallo stesso MHGULink.elf del .3dsx (DlpLink/tools/build_all.sh). E' il PACCHETTO
                                                                              UNICO: il plugin e' dentro, e l'app lo scrive in SD:/3ds/MHGULink/MHGULink.3gx da sola. E' l'UNICO
                                                                              file da consegnare per condividere MHGU-Link: il figlio per il Download Play (child.cia) NON si
                                                                              consegna, lo compone l'app (SD:/3ds/MHGULink/dlp/child.cia)
-  MHGULink.3dsx            4.380.684 byte   md5 437a418b042da008ae3abc3714acaffc    l'app MHGU-Link (mostra v1.1.4; la stessa del CIA, per l'Homebrew Launcher; identica a
+  MHGULink.3dsx            4.406.540 byte   md5 bd26f8dce773a7023c3c3b831bd1be24    l'app MHGU-Link (mostra v1.1.4; la stessa del CIA, per l'Homebrew Launcher; identica a
                                                                              ConfigApp/MHGULink.3dsx del repository; porta dentro lo stesso plugin e non vuole nessun altro file;
                                                                              contiene anche il modulo di consegna dei titoli, Titles Delivery, e l'host Download Play, MHGU-Link Delivery)
   MHGULink.3gx          1.449.808 byte   md5 159a1ce146c4afa81d31b13446e73565    NON e' un file di questa cartella: e' DENTRO i due file sopra (la risorsa che l'app

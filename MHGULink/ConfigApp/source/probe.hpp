@@ -9,6 +9,7 @@
 #include <string>
 
 #include "azl/room_client.hpp"
+#include "azl/room_v1.hpp"
 #include "ui.hpp"
 
 namespace pages {
@@ -90,6 +91,7 @@ private:
     Phase phase_ = Phase::Running;
     Phase end_phase_ = Phase::Running; // what phase_ was when the leaving began
     azl::RoomClient* client_ = nullptr;
+    azl::mhgu::RoomV1Client* v1_ = nullptr;
     StopJob* stop_ = nullptr;
     u64 start_ms_ = 0;
     u64 joined_ms_ = 0;

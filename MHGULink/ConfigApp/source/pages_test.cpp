@@ -62,13 +62,17 @@ public:
         DrawNetworkLine(col2 + cw, 38, right_edge - (col2 + cw));
         gfx::DrawText(col1, 54, 0.46f, col::kDim, "Name");
         gfx::DrawFitted(col1 + cw, 54, 0.46f, 0.36f, col2 - 8.0f - (col1 + cw), col::kText, gfx::Clean(probe_.nickname()));
-        gfx::DrawText(col2, 54, 0.46f, col::kDim, "MAC");
-        gfx::DrawFitted(col2 + cw, 54, 0.46f, 0.34f, right_edge - (col2 + cw), col::kText, setup::MacToString(probe_.console_mac()));
+        const bool mhgu = g.cfg.mhgu_room;
+        gfx::DrawText(col2, 54, 0.46f, col::kDim, mhgu ? "IP" : "MAC");
+        gfx::DrawFitted(col2 + cw, 54, 0.46f, 0.34f, right_edge - (col2 + cw), col::kText,
+                        setup::MacToString(mhgu ? probe_.room_mac() : probe_.console_mac()));
 
         // Steps.
         DrawCard(10, 66, 380, 62);
         pages::DrawProbeStep(probe_, 24, 80, 0, "Reach the room (UDP " + std::to_string(g.cfg.port) + ")");
-        pages::DrawProbeStep(probe_, 24, 96, 1, "Join with the console's name and MAC");
+        pages::DrawProbeStep(probe_, 24, 96, 1,
+                             g.cfg.mhgu_room ? "Join the MHGU room (Yuzu/suyu v1)"
+                                             : "Join with the console's name and MAC");
         pages::DrawProbeStep(probe_, 24, 112, 2, "Receive the room's member list");
 
         // Result.

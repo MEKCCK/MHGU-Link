@@ -1,4 +1,4 @@
-**Build numbers of this tree:** MHGULink.cia 3.026.880 byte md5 60f041ab062fba0c9dc1b62e1c3123ba; MHGULink.3dsx 4.380.684 byte md5 437a418b042da008ae3abc3714acaffc; MHGULink.3gx 1.449.808 byte md5 159a1ce146c4afa81d31b13446e73565.
+**Build numbers of this tree:** MHGULink.cia 3.043.264 byte md5 e5664c42e0d6d1a3d269e38d1c47cdea; MHGULink.3dsx 4.406.540 byte md5 bd26f8dce773a7023c3c3b831bd1be24; MHGULink.3gx 1.449.808 byte md5 159a1ce146c4afa81d31b13446e73565.
 
 # Prove su hardware - MHGULink 1.1.4
 

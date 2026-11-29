@@ -12,6 +12,42 @@ namespace pages {
 
 namespace {
 
+azl::room::RoomInfo ConvertRoomInfo(const azl::mhgu::RoomInfo& in) {
+    azl::room::RoomInfo out;
+    out.name = in.name;
+    out.description = in.description;
+    out.member_slots = in.member_slots;
+    out.port = in.port;
+    out.preferred_game = in.preferred_game;
+    out.host_username = in.host_username;
+    for (const auto& m : in.members) {
+        azl::room::MemberInfo member;
+        member.nickname = m.nickname;
+        member.mac = azl::mhgu::MacForIpv4(m.fake_ip);
+        member.game_name = m.game_name;
+        member.game_id = m.game_id;
+        out.members.push_back(std::move(member));
+    }
+    return out;
+}
+
+RoomClient::Error MapV1Error(azl::mhgu::RoomV1Client::Error e) {
+    switch (e) {
+    case azl::mhgu::RoomV1Client::Error::None: return RoomClient::Error::None;
+    case azl::mhgu::RoomV1Client::Error::CouldNotConnect: return RoomClient::Error::CouldNotConnect;
+    case azl::mhgu::RoomV1Client::Error::NameCollision: return RoomClient::Error::NameCollision;
+    case azl::mhgu::RoomV1Client::Error::IpCollision: return RoomClient::Error::MacCollision;
+    case azl::mhgu::RoomV1Client::Error::WrongVersion: return RoomClient::Error::WrongVersion;
+    case azl::mhgu::RoomV1Client::Error::WrongPassword: return RoomClient::Error::WrongPassword;
+    case azl::mhgu::RoomV1Client::Error::RoomFull: return RoomClient::Error::RoomIsFull;
+    case azl::mhgu::RoomV1Client::Error::HostKicked: return RoomClient::Error::HostKicked;
+    case azl::mhgu::RoomV1Client::Error::HostBanned: return RoomClient::Error::HostBanned;
+    case azl::mhgu::RoomV1Client::Error::RoomClosed: return RoomClient::Error::RoomClosed;
+    case azl::mhgu::RoomV1Client::Error::LostConnection: return RoomClient::Error::LostConnection;
+    default: return RoomClient::Error::UnknownError;
+    }
+}
+
 // ---------------------------------------------------------------------------------------------
 // Async leave: RoomClient::Stop() joins the network thread, which can take a moment (or longer
 // while a host name is being resolved). It runs on a helper thread so the screen keeps rendering.
@@ -58,7 +94,7 @@ void WaitStopJob(StopJob* job) {
 std::string HintFor(RoomClient::Error e) {
     switch (e) {
     case RoomClient::Error::CouldNotConnect:
-        return "No answer from the room. Check the address and port, that the Azahar room is running, the "
+        return "No answer from the room. Check the address and port, that the room server is running, the "
                "port forwarding / firewall on that PC, and that this console is on the same network or can "
                "reach it.";
     case RoomClient::Error::NameCollision:
@@ -71,8 +107,8 @@ std::string HintFor(RoomClient::Error e) {
         return "This console is already in the room (a game with MHGU-Link may still be connected). Wait a "
                "moment and test again.";
     case RoomClient::Error::WrongVersion:
-        return "The room speaks a different protocol version than MHGU-Link supports (room protocol 4, as "
-               "used by Azahar and Citra).";
+        return "The room speaks a different protocol version than the mode selected: Azahar/Citra rooms "
+               "use v4, MHGU rooms (Yuzu/suyu v1) use v1.";
     case RoomClient::Error::WrongPassword:
         return "The room is password protected and the password is wrong or missing. Change it in the room's details (Azahar Emulator Room, Y).";
     case RoomClient::Error::RoomIsFull:
@@ -107,6 +143,11 @@ RoomProbe::~RoomProbe() {
         StopAndFree(client_);
         client_ = nullptr;
     }
+    if (v1_) {
+        v1_->Stop();
+        delete v1_;
+        v1_ = nullptr;
+    }
 }
 
 void RoomProbe::Start(const std::string& host, u16 port, const std::string& password) {
@@ -127,7 +168,7 @@ void RoomProbe::Start(const std::string& host, u16 port, const std::string& pass
     start_ms_ = NowMs();
 
     if (host.empty()) {
-        Fail("Azahar Emulator Room not set", "Go back and enter the address of the Azahar room first.", 0);
+        Fail("Room not set", "Go back and enter the room address first.", 0);
         return;
     }
     if (!g.soc_ok()) {
@@ -140,6 +181,23 @@ void RoomProbe::Start(const std::string& host, u16 port, const std::string& pass
     if (net_.known && !net_.wifi) {
         Fail("WiFi is not connected",
              "Connect the console to your WiFi network (System Settings > Internet Settings) and test again.", 0);
+        return;
+    }
+
+    if (g.cfg.mhgu_room) {
+        v1_ = new azl::mhgu::RoomV1Client;
+        azl::mhgu::RoomV1Client::Config c;
+        c.host = host;
+        c.port = port;
+        c.nickname = nickname_;
+        c.password = password;
+        c.game_name = "Monster Hunter XX";
+        c.game_id = 0x00040000001B8100ull;
+        if (!v1_->Start(c)) {
+            delete v1_;
+            v1_ = nullptr;
+            Fail("Could not start the network thread", "Close other applications and try again.", 0);
+        }
         return;
     }
 
@@ -173,6 +231,11 @@ void RoomProbe::Fail(const std::string& error, const std::string& hint, int step
         stop_ = BeginAsyncStop(client_); // the thread may still be waiting for the room
         client_ = nullptr;
     }
+    if (v1_) {
+        v1_->Stop();
+        delete v1_;
+        v1_ = nullptr;
+    }
 }
 
 int RoomProbe::step() const {
@@ -180,6 +243,14 @@ int RoomProbe::step() const {
         return 3;
     }
     if (!client_) {
+        if (v1_) {
+            switch (v1_->state()) {
+            case azl::mhgu::RoomV1Client::State::Connecting: return 0;
+            case azl::mhgu::RoomV1Client::State::Joining: return 1;
+            case azl::mhgu::RoomV1Client::State::Joined: return joined_info_ ? 3 : 2;
+            default: return failed_step_;
+            }
+        }
         return failed_step_;
     }
     switch (client_->state()) {
@@ -207,6 +278,44 @@ void RoomProbe::Update() {
 }
 
 void RoomProbe::UpdateSession() {
+    if (v1_) {
+        const u64 now = NowMs();
+        const auto st = v1_->state();
+        const auto err = v1_->error();
+        if (st == azl::mhgu::RoomV1Client::State::Joined) {
+            if (joined_ms_ == 0) joined_ms_ = now;
+            if (--info_poll_ <= 0) {
+                info_poll_ = 20;
+                info_ = ConvertRoomInfo(v1_->room_info());
+                room_mac_ = azl::mhgu::MacForIpv4(v1_->fake_ip());
+                joined_info_ = !info_.name.empty() || !info_.members.empty();
+            }
+            if (phase_ == Phase::Running && joined_info_ && now - joined_ms_ > 800) {
+                phase_ = Phase::Done;
+            } else if (phase_ == Phase::Running && now - joined_ms_ > 5000) {
+                joined_info_ = true;
+                phase_ = Phase::Done;
+            }
+            return;
+        }
+        if (st == azl::mhgu::RoomV1Client::State::Failed ||
+            (st == azl::mhgu::RoomV1Client::State::Idle &&
+             err != azl::mhgu::RoomV1Client::Error::None)) {
+            const int step = failed_step_ > 0 ? failed_step_ : (joined_ms_ ? 2 : 1);
+            if (phase_ == Phase::Done) {
+                closed_note_ = azl::mhgu::RoomV1Client::ErrorName(err);
+                return;
+            }
+            error_code_ = MapV1Error(err);
+            Fail(azl::mhgu::RoomV1Client::ErrorName(err), HintFor(error_code_), step);
+            return;
+        }
+        if (phase_ == Phase::Running && now - start_ms_ > 12000) {
+            Fail("No answer from the room (timeout)", HintFor(RoomClient::Error::CouldNotConnect),
+                 st == azl::mhgu::RoomV1Client::State::Connecting ? 0 : 1);
+        }
+        return;
+    }
     if (!client_) {
         return;
     }
@@ -263,6 +372,11 @@ void RoomProbe::BeginLeave() {
     if (client_) {
         stop_ = BeginAsyncStop(client_);
         client_ = nullptr;
+    }
+    if (v1_) {
+        v1_->Stop();
+        delete v1_;
+        v1_ = nullptr;
     }
 }
 

@@ -290,7 +290,13 @@ public:
         out.node_count = static_cast<u8>(highest);
 
         out.advertise_data_size = host_appdata_size;
-        std::memcpy(out.advertise_data.data(), host_appdata.data(), host_appdata_size);
+        u8 gu_data[mhgu::kMhxxAppDataSize];
+        if (host_appdata_size == mhgu::kMhxxAppDataSize &&
+            mhgu::ConvertAppDataToGu(host_appdata.data(), host_appdata_size, gu_data)) {
+            std::memcpy(out.advertise_data.data(), gu_data, mhgu::kMhxxAppDataSize);
+        } else {
+            std::memcpy(out.advertise_data.data(), host_appdata.data(), host_appdata_size);
+        }
         out.random_authentication_id = 0;
         return out;
     }

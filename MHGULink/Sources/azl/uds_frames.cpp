@@ -24,6 +24,7 @@ constexpr u8 kNintendoTagEncryptedData1 = 25;
 
 constexpr std::size_t kBeaconFrameHeaderSize = 12;
 constexpr std::size_t kBeaconNodeInfoSize = 0x1E;
+constexpr std::size_t kBeaconNodeStride = 0x28;
 constexpr std::size_t kBeaconDataHeaderSize = 0x12; // md5[16] + bitmask(be16)
 constexpr std::size_t kNetworkInfoTagSize = 54;
 constexpr std::size_t kEncryptedTagHeaderSize = 6;
@@ -86,20 +87,25 @@ void GetBeaconCryptoCtr(const NetworkInfo& ni, u8 ctr[16]) {
 }
 
 std::vector<u8> GenerateEncryptedData(const NetworkInfo& ni, const std::vector<NodeInfo>& nodes) {
-    std::vector<u8> buffer(kBeaconDataHeaderSize, 0);
-    for (const NodeInfo& node : nodes) {
-        u8 info[kBeaconNodeInfoSize];
+    // Citra/Azahar encrypt 0x28 bytes per node: the 0x1E-byte record then a zero tail.  The
+    // tag length and the keystream follow that stride; the MD5 covers only the meaningful
+    // 0x12 + 0x1E*n bytes, exactly like the reference generator.
+    const std::size_t count = nodes.size();
+    std::vector<u8> buffer(kBeaconDataHeaderSize + count * kBeaconNodeStride, 0);
+    for (std::size_t n = 0; n < count; ++n) {
+        const NodeInfo& node = nodes[n];
+        u8* info = buffer.data() + kBeaconDataHeaderSize + n * kBeaconNodeStride;
         StoreBE64(info, node.friend_code_seed);
         for (int i = 0; i < 10; ++i) {
             StoreBE16(info + 8 + i * 2, node.username[i]);
         }
         StoreBE16(info + 0x1C, node.network_node_id);
-        buffer.insert(buffer.end(), info, info + sizeof(info));
     }
 
-    // MD5 over everything after the hash field (bitmask + nodes).
+    // MD5 over the meaningful content after the hash field (bitmask + 0x1E records).
+    const std::size_t meaningful = kBeaconDataHeaderSize + count * kBeaconNodeInfoSize;
     u8 hash[16];
-    Md5(buffer.data() + 16, buffer.size() - 16, hash);
+    Md5(buffer.data() + 16, meaningful - 16, hash);
     std::memcpy(buffer.data(), hash, sizeof(hash));
 
     u8 ctr[16];
@@ -169,8 +175,8 @@ std::vector<u8> GenerateBeaconFrame(const NetworkInfo& ni, const std::vector<Nod
     Append(buffer, GenerateNintendoDummyTag());
     Append(buffer, GenerateNintendoNetworkInfoTag(ni));
 
-    const std::size_t total = nodes.size() * kBeaconNodeInfoSize + kBeaconDataHeaderSize;
     const std::vector<u8> encrypted = GenerateEncryptedData(ni, nodes);
+    const std::size_t total = encrypted.size();
 
     const std::size_t first = std::min(kEncryptedDataSizeCutoff, total);
     Append(buffer, GenerateEncryptedDataTag(kNintendoTagEncryptedData0, encrypted, 0, first));
@@ -226,7 +232,7 @@ bool GetBeaconNodeMask(const BeaconTags& tags, const Mac& host, u16* mask) {
     std::memcpy(ni.oui_value, tags.network, kNetworkPrefix);
     ni.host_mac_address = host;
 
-    u8 blob[kBeaconDataHeaderSize + kUdsMaxNodes * kBeaconNodeInfoSize];
+    u8 blob[kBeaconDataHeaderSize + kUdsMaxNodes * kBeaconNodeStride];
     std::size_t size = 0;
     for (int part = 0; part < 2; ++part) {
         if (!tags.nodes[part]) {
@@ -242,15 +248,19 @@ bool GetBeaconNodeMask(const BeaconTags& tags, const Mac& host, u16* mask) {
         return false;
     }
     DecryptBeacon(ni, blob, size);
+    const std::size_t slots = std::min<std::size_t>(ni.max_nodes, kUdsMaxNodes);
+    const std::size_t meaningful = kBeaconDataHeaderSize + slots * kBeaconNodeInfoSize;
+    if (size < meaningful) {
+        return false;
+    }
     u8 md5[16];
-    Md5(blob + 16, size - 16, md5);
+    Md5(blob + 16, meaningful - 16, md5);
     if (std::memcmp(md5, blob, sizeof(md5)) != 0) {
         return false;
     }
     *mask = 0;
-    const std::size_t slots = std::min<std::size_t>(ni.max_nodes, kUdsMaxNodes);
-    for (std::size_t i = 0; i < slots && kBeaconDataHeaderSize + (i + 1) * kBeaconNodeInfoSize <= size; ++i) {
-        const u16 id = LoadBE16(blob + kBeaconDataHeaderSize + i * kBeaconNodeInfoSize + 0x1C);
+    for (std::size_t i = 0; i < slots && kBeaconDataHeaderSize + (i + 1) * kBeaconNodeStride <= size; ++i) {
+        const u16 id = LoadBE16(blob + kBeaconDataHeaderSize + i * kBeaconNodeStride + 0x1C);
         if (id >= 1 && id <= kUdsMaxNodes) {
             *mask |= static_cast<u16>(1u << (id - 1));
         }

@@ -14,7 +14,7 @@ namespace {
 // slot.  Same stride as azl::NodeInfo's wire form (seed 8, name 10 x u16, id 2) and the same
 // header GenerateEncryptedData writes (uds_frames.cpp).
 constexpr std::size_t kBeaconListHeaderSize = 0x12;
-constexpr std::size_t kBeaconNodeStride = 0x1E;
+constexpr std::size_t kBeaconNodeStride = 0x28;
 constexpr std::size_t kNetworkInfoTagPayload = 0x1F;  // NetworkInfo[0xC..0x2A] carried by the tag
 constexpr std::size_t kEncryptedTagHeaderSize = 4;    // OUI[3] + type
 static_assert(kLdnNodeMax <= kUdsMaxNodes, "an LDN node table must fit the UDS node ids");
@@ -120,6 +120,7 @@ bool ConvertHallAdvertise(const LdnNetworkInfo& hall, u8 out[kMhxxAppDataSize]) 
     return true;
 }
 
+
 /// The beacon's appdata field: the converted XX bytes when the paired layout is recognised,
 /// otherwise the hall's advertise bytes verbatim (bounded to 200).  Never fails a hall.
 u8 FillAppData(const LdnNetworkInfo& hall, u8 out[kMhxxAppDataSize]) {
@@ -133,6 +134,22 @@ u8 FillAppData(const LdnNetworkInfo& hall, u8 out[kMhxxAppDataSize]) {
 }
 
 }  // namespace
+
+bool ConvertAppDataToGu(const u8* xx, std::size_t size, u8 out[kMhxxAppDataSize]) {
+    if (size != kMhxxAppDataSize) {
+        return false;
+    }
+    std::memset(out, 0, kMhxxAppDataSize);
+    std::memcpy(out, xx, 0x0C);
+    // out[0x0C..0x1C) stays zero: GU's host-id slot has no XX counterpart.
+    std::memcpy(out + 0x1C, xx + 0x1C, 0x50 - 0x1C);
+    std::memcpy(out + 0x58, xx + 0x50, 8);
+    std::memcpy(out + 0x64, xx + 0x5C, 4);
+    std::memcpy(out + 0x68, xx + 0x60, 8);
+    std::memcpy(out + 0x70, xx + 0x68, 0x50);
+    std::memcpy(out + 0xC0, xx + 0xB8, 2);
+    return true;
+}
 
 std::vector<u8> BuildBeacon(const LdnNetworkInfo& hall, Mac host_mac, u64 timestamp) {
     // The hall's own node table: slots past node_count_max carry nothing, whatever their stale
@@ -319,14 +336,17 @@ bool DecodeBeaconFrame(const std::vector<u8>& frame, const Mac& host, DecodedBea
     }
     DecryptBeacon(network_info, blob, size);
 
+    const std::size_t slots = std::min<std::size_t>(network_info.max_nodes, kUdsMaxNodes);
+    const std::size_t meaningful = mhgu::kBeaconListHeaderSize + slots * 0x1E;
+    if (size < meaningful) {
+        return false;
+    }
     u8 md5[16];
-    Md5(blob + 16, size - 16, md5);
+    Md5(blob + 16, meaningful - 16, md5);
     if (std::memcmp(md5, blob, sizeof(md5)) != 0) {
         return false;
     }
     out->node_bitmask = LoadBE16(blob + 16);
-
-    const std::size_t slots = std::min<std::size_t>(network_info.max_nodes, kUdsMaxNodes);
     if (size < mhgu::kBeaconListHeaderSize + slots * mhgu::kBeaconNodeStride) {
         return false;
     }

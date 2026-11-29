@@ -81,7 +81,7 @@ static void CheckBeacon() {
     const mhgu::LdnNetworkInfo hall = MakeHall();
     const u64 timestamp = 0x123456789ABCull;
     const std::vector<u8> frame = mhgu::BuildBeacon(hall, kHostMac, timestamp);
-    CHECK(frame.size() == 429);
+    CHECK(frame.size() == 469);  // 0x28 per node (4 slots) after the Citra stride fix
 
     // Fixed-parameters header: the caller's host uptime, the profile beacon interval.
     CHECK(LoadLE64(frame.data()) == timestamp);

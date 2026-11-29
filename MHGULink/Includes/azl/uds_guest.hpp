@@ -46,6 +46,10 @@ inline constexpr char kMhxxHostUserName[] = "CITRA";
 // the LDN bytes are copied as-is instead of failing the hall.
 std::vector<u8> BuildBeacon(const LdnNetworkInfo& hall, Mac host_mac, u64 timestamp);
 
+// Host role: the MHXX 200-byte appdata converted to the GU advertise layout (the inverse
+// of the field moves ConvertHallAdvertise applies).  False when the input is not 200 bytes.
+bool ConvertAppDataToGu(const u8* xx, std::size_t size, u8 out[kMhxxAppDataSize]);
+
 std::vector<u8> BuildAuthSeq2();
 
 // Association response the host answers a joining guest with (assoc id 1, the given network id;

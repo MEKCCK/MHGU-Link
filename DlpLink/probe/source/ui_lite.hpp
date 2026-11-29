@@ -1,4 +1,4 @@
-// Throwaway probe: the few widgets of AzaharLink/ConfigApp/source/ui.cpp that the installer child would need, re-typed
+// Throwaway probe: the few widgets of MHGULink/ConfigApp/source/ui.cpp that the installer child would need, re-typed
 // without the App state (g.home_blocked, g.status ...) that ui.cpp depends on. Bodies are copied from ui.cpp (see line numbers there).
 #pragma once
 #include <string>

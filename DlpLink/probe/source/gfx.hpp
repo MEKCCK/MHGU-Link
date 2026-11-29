@@ -1,4 +1,4 @@
-// Drawing layer of the 3DS Link app: citro3d/citro2d set-up, a few primitives, and text helpers
+// Drawing layer of the MHGU-Link app: citro3d/citro2d set-up, a few primitives, and text helpers
 // (measuring, ellipsis, word wrap) built on the console's system font.
 //
 // Everything is drawn from scratch every frame into two render targets that citro3d swaps itself,

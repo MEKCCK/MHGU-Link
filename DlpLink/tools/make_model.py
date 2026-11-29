@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """make_model.py -- il MODELLO del figlio Download Play: il figlio finito senza la regione RomFS.
 
-3DS Link e' UN CIA solo: il figlio (child.cia) non si distribuisce, lo costruisce l'app sulla console (AzaharLink/ConfigApp/dlpc/, contratto dlpc.h,
+MHGU-Link e' UN CIA solo: il figlio (child.cia) non si distribuisce, lo costruisce l'app sulla console (MHGULink/ConfigApp/dlpc/, contratto dlpc.h,
 progetto in DlpLink/docs/COMPOSITORE.md). Da qui esce quello che all'app serve di gia' fatto: tutto il figlio tranne il RomFS (che porta l'app stessa e il
 plugin), cioe' intestazione CIA, certificati, ticket, TMD, intestazione NCCH, exheader con il descrittore Nintendo, ExeFS dell'installatore e il meta con
 l'icona. Circa 220 KB: l'app lo tiene come risorsa (child_model.bin -> simbolo child_model_bin).
 
 Uso:
-  make_model.py CHILD.cia MODELLO.bin [--emu]   CHILD.cia = il figlio FINITO (make_dlp_child.sh: out/3dslink-child.cia, cifrato a chiave zero) oppure la
-                                                variante emulatore (out/3dslink-child.emu.cia, NoCrypto: solo per i test e per Azahar; --emu lo dichiara
+  make_model.py CHILD.cia MODELLO.bin [--emu]   CHILD.cia = il figlio FINITO (make_dlp_child.sh: out/MHGULink-child.cia, cifrato a chiave zero) oppure la
+                                                variante emulatore (out/mhgulink-child.emu.cia, NoCrypto: solo per i test e per Azahar; --emu lo dichiara
                                                 e il file deve esserlo davvero)
   make_model.py --check MODELLO.bin             controlla un modello con le stesse regole del compositore (esce con 1 se e' rifiutato)
 

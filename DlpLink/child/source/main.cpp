@@ -1,19 +1,19 @@
-// 3DS Link Installer ("Powered by Gionko"): the child that Download Play hands to another console. Started by the system after the download
-// (a temporary NAND title), it installs 3DS Link on the console it runs on:
-//   romfs:/3dslink.cia      the 3DS Link app (a NoCrypto CIA, installed to the SD card with AM; and left as it is at sdmc:/3ds/3DSLink/dlp/3dslink.cia)
-//   romfs:/AzaharLink.3gx   the plugin, written to sdmc:/3ds/3DSLink/AzaharLink.3gx (where the app looks for it)
+// MHGU-Link Installer ("Powered by Gionko"): the child that Download Play hands to another console. Started by the system after the download
+// (a temporary NAND title), it installs MHGU-Link on the console it runs on:
+//   romfs:/MHGULink.cia      the MHGU-Link app (a NoCrypto CIA, installed to the SD card with AM; and left as it is at sdmc:/3ds/MHGULink/dlp/MHGULink.cia)
+//   romfs:/MHGULink.3gx   the plugin, written to sdmc:/3ds/MHGULink/MHGULink.3gx (where the app looks for it)
 //   romfs:/manifest.txt     version and sizes of the two (tools/make_dlp_child.sh)
 // What it does, in order: reads and checks the package, looks at what is installed (policy in installer_logic.hpp: install, update, leave alone),
 // checks the SD card, writes the plugin (temp file + rename), installs the CIA (AM_StartCiaInstall ... AM_FinishCiaInstall), checks that AM now
 // has the title with the right version, leaves a copy of the CIA for the app (the app composes the Download Play child from it on a console that has only
 // Luma: DlpLink/docs/COMPOSITORE.md; same version kept: the copy too; a copy that cannot be written is logged, never a failure), and leaves with a return from
-// main (the console goes back to HOME, where 3DS Link waits wrapped like a gift).
-// When the job went well and the SD card has no boot9.bin (sharing needs it, using 3DS Link does not), the finished screens say so and a key (Y) opens the
-// guide "How to get boot9.bin" (AzaharLink/ConfigApp/guide, the same module the app uses): a notice, never a wall; with boot9.bin there the installer is silent.
-// What it never does: write 3DSLink.cfg (the app's first start is the user's first look at it), touch /luma/plugins, use the network.
+// main (the console goes back to HOME, where MHGU-Link waits wrapped like a gift).
+// When the job went well and the SD card has no boot9.bin (sharing needs it, using MHGU-Link does not), the finished screens say so and a key (Y) opens the
+// guide "How to get boot9.bin" (MHGULink/ConfigApp/guide, the same module the app uses): a notice, never a wall; with boot9.bin there the installer is silent.
+// What it never does: write MHGULink.cfg (the app's first start is the user's first look at it), touch /luma/plugins, use the network.
 // HOME and sleep are off for the whole job (a press of HOME during an AM write would suspend the app mid-install). The screens run in this
 // thread, the work in another: AM's first write takes about 2 s on hardware and the screens must not stand still.
-// Everything it learns goes to sdmc:/3ds/3DSLink/installer_log.txt (small, appended, cut at 64 KB): the way to know what happened on a console
+// Everything it learns goes to sdmc:/3ds/MHGULink/installer_log.txt (small, appended, cut at 64 KB): the way to know what happened on a console
 // that is not ours.
 #include <3ds.h>
 #include <citro2d.h>
@@ -46,15 +46,15 @@ namespace {
 
 using inst::OUT_NONE, inst::OUT_INSTALLED, inst::OUT_UPDATED, inst::OUT_CURRENT, inst::OUT_NEWER, inst::OUT_LEFT, inst::OUT_DOWNGRADED, inst::OUT_REPAIRED;
 
-constexpr const char* kDataDir = "sdmc:/3ds/3DSLink";
-constexpr const char* kPluginPath = "sdmc:/3ds/3DSLink/AzaharLink.3gx";
-constexpr const char* kPluginTmp = "sdmc:/3ds/3DSLink/AzaharLink.3gx.part";
-constexpr const char* kPluginBak = "sdmc:/3ds/3DSLink/AzaharLink.3gx.old"; // the plugin that was there, for the few moments of the swap
-constexpr const char* kDlpDir = "sdmc:/3ds/3DSLink/dlp";
-constexpr const char* kCopyPath = "sdmc:/3ds/3DSLink/dlp/3dslink.cia";      // the app's CIA, left for the app (COMPOSITORE.md, source (a))
-constexpr const char* kCopyTmp = "sdmc:/3ds/3DSLink/dlp/3dslink.cia.part";
-constexpr const char* kCopyBak = "sdmc:/3ds/3DSLink/dlp/3dslink.cia.old";   // the copy that was there, for the few moments of the swap
-constexpr const char* kLogPath = "sdmc:/3ds/3DSLink/installer_log.txt";
+constexpr const char* kDataDir = "sdmc:/3ds/MHGULink";
+constexpr const char* kPluginPath = "sdmc:/3ds/MHGULink/MHGULink.3gx";
+constexpr const char* kPluginTmp = "sdmc:/3ds/MHGULink/MHGULink.3gx.part";
+constexpr const char* kPluginBak = "sdmc:/3ds/MHGULink/MHGULink.3gx.old"; // the plugin that was there, for the few moments of the swap
+constexpr const char* kDlpDir = "sdmc:/3ds/MHGULink/dlp";
+constexpr const char* kCopyPath = "sdmc:/3ds/MHGULink/dlp/MHGULink.cia";      // the app's CIA, left for the app (COMPOSITORE.md, source (a))
+constexpr const char* kCopyTmp = "sdmc:/3ds/MHGULink/dlp/MHGULink.cia.part";
+constexpr const char* kCopyBak = "sdmc:/3ds/MHGULink/dlp/MHGULink.cia.old";   // the copy that was there, for the few moments of the swap
+constexpr const char* kLogPath = "sdmc:/3ds/MHGULink/installer_log.txt";
 constexpr size_t kBlock = inst::kBlock;
 constexpr u64 kLogMaxBytes = 64 * 1024;
 
@@ -101,8 +101,8 @@ struct Job {
     volatile bool sd_known = false;      // sd_free_kb is the card's real free space
     volatile int ask_kind = AK_NONE;     // what the decision screen asks (PH_ASK)
     volatile int decision = 0;           // the user's answer to it: 0 not yet, 1 go ahead, 2 leave it as it is
-    volatile bool downgrade = false;     // the user chose to replace a newer 3DS Link by this older package
-    volatile bool touched = false;       // an installed 3DS Link has been taken off (in this run, a retry included): if the job fails now, there is none
+    volatile bool downgrade = false;     // the user chose to replace a newer MHGU-Link by this older package
+    volatile bool touched = false;       // an installed MHGU-Link has been taken off (in this run, a retry included): if the job fails now, there is none
     volatile u32 sd_free_kb = 0;
     volatile u32 package_kb = 0;
 };
@@ -137,7 +137,7 @@ void Reset() {
     g_job.ask_kind = AK_NONE;
     g_job.decision = 0;
     g_job.downgrade = false;
-    // (g_job.touched is NOT reset: "the old 3DS Link was taken off" stays true across a "Try again", because the second attempt finds nothing installed)
+    // (g_job.touched is NOT reset: "the old MHGU-Link was taken off" stays true across a "Try again", because the second attempt finds nothing installed)
 }
 
 void Fail(Result rc, const char* what) {
@@ -216,10 +216,10 @@ bool WriteWhole(FILE* in, u64 size, const inst::Target& t) {
     return inst::WriteWhole(in, size, t, g_buf, sizeof(g_buf), g_hooks);
 }
 
-// The copy of the app's CIA for the app (sdmc:/3ds/3DSLink/dlp/3dslink.cia: the app composes the Download Play child from it on a console that has only Luma):
+// The copy of the app's CIA for the app (sdmc:/3ds/MHGULink/dlp/MHGULink.cia: the app composes the Download Play child from it on a console that has only Luma):
 // the CIA of the RomFS, written whole and read back against the RomFS from its final place. False on any failure, logged with its errno.
 bool SaveAppCopy(u64 size) {
-    return inst::SaveCopy("romfs:/3dslink.cia", kDlpDir, size, kCopyTarget, g_buf, sizeof(g_buf), g_hooks);
+    return inst::SaveCopy("romfs:/MHGULink.cia", kDlpDir, size, kCopyTarget, g_buf, sizeof(g_buf), g_hooks);
 }
 
 // What the job does about the copy once the app is on the console (installed, updated, replaced, or the same version kept). Never a failure of the job: the app is
@@ -248,28 +248,28 @@ void Worker(void*) {
         Fail(inst::kErrPayload, "manifest.txt is missing or incomplete");
         return;
     }
-    L("manifest: version %s (%u), title %016llX, 3dslink.cia %llu bytes, plugin %llu bytes", man.version.c_str(), static_cast<unsigned>(man.version16),
+    L("manifest: version %s (%u), title %016llX, MHGULink.cia %llu bytes, plugin %llu bytes", man.version.c_str(), static_cast<unsigned>(man.version16),
       static_cast<unsigned long long>(man.tid), static_cast<unsigned long long>(man.cia_size), static_cast<unsigned long long>(man.plugin_size));
-    // This installer installs 3DS Link and nothing else: the job deletes the title it names (and its ticket) before it installs, so a manifest that names another
+    // This installer installs MHGU-Link and nothing else: the job deletes the title it names (and its ticket) before it installs, so a manifest that names another
     // title is refused before anything is read or touched.
     if (!inst::NamesApp(man)) {
-        L("the manifest names title %016llX: this installer installs only %016llX (3DS Link) and refuses any other", static_cast<unsigned long long>(man.tid),
+        L("the manifest names title %016llX: this installer installs only %016llX (MHGU-Link) and refuses any other", static_cast<unsigned long long>(man.tid),
           static_cast<unsigned long long>(inst::kAppTid));
-        Fail(inst::kErrNotThis, "the manifest names a title that is not 3DS Link's");
+        Fail(inst::kErrNotThis, "the manifest names a title that is not MHGU-Link's");
         return;
     }
 
-    FILE* cia = fopen("romfs:/3dslink.cia", "rb");
+    FILE* cia = fopen("romfs:/MHGULink.cia", "rb");
     if (!cia) {
-        L("romfs:/3dslink.cia: fopen failed, errno %d", errno);
-        Fail(inst::kErrNoCia, "romfs:/3dslink.cia missing");
+        L("romfs:/MHGULink.cia: fopen failed, errno %d", errno);
+        Fail(inst::kErrNoCia, "romfs:/MHGULink.cia missing");
         return;
     }
     u64 cia_size = 0;
     if (!FileSize(cia, &cia_size) || cia_size != man.cia_size) {
-        L("3dslink.cia is %llu bytes, the manifest says %llu", static_cast<unsigned long long>(cia_size), static_cast<unsigned long long>(man.cia_size));
+        L("MHGULink.cia is %llu bytes, the manifest says %llu", static_cast<unsigned long long>(cia_size), static_cast<unsigned long long>(man.cia_size));
         fclose(cia);
-        Fail(inst::kErrPayload, "3dslink.cia has the wrong size");
+        Fail(inst::kErrPayload, "MHGULink.cia has the wrong size");
         return;
     }
     static u8 head[0x4000];
@@ -277,13 +277,13 @@ void Worker(void*) {
     inst::CiaInfo info;
     if (!inst::ParseCia(head, head_len, cia_size, &info)) {
         fclose(cia);
-        Fail(inst::kErrNotCia, "3dslink.cia is not a CIA");
+        Fail(inst::kErrNotCia, "MHGULink.cia is not a CIA");
         return;
     }
     if (info.tid != man.tid) {
         L("the CIA is title %016llX, the manifest names %016llX", static_cast<unsigned long long>(info.tid), static_cast<unsigned long long>(man.tid));
         fclose(cia);
-        Fail(inst::kErrNotThis, "3dslink.cia is not the title the manifest names");
+        Fail(inst::kErrNotThis, "MHGULink.cia is not the title the manifest names");
         return;
     }
     if (info.version != man.version16) {
@@ -298,16 +298,16 @@ void Worker(void*) {
     if ((info.tid >> 32) != 0x00040000 || info.tid == own) {
         L("the CIA is title %016llX (we are %016llX): refused", static_cast<unsigned long long>(info.tid), static_cast<unsigned long long>(own));
         fclose(cia);
-        Fail(inst::kErrNotCia, "3dslink.cia is not an application");
+        Fail(inst::kErrNotCia, "MHGULink.cia is not an application");
         return;
     }
     g_job.package_version = info.version;
     g_job.package_kb = static_cast<u32>((cia_size + man.plugin_size) >> 10);
     g_job.has_package = true;
-    L("3dslink.cia: TID %016llX version %u (%s), %u content(s)", static_cast<unsigned long long>(info.tid), static_cast<unsigned>(info.version),
+    L("MHGULink.cia: TID %016llX version %u (%s), %u content(s)", static_cast<unsigned long long>(info.tid), static_cast<unsigned>(info.version),
       inst::VersionText(info.version).c_str(), static_cast<unsigned>(info.content_count));
 
-    FILE* plugin = fopen("romfs:/AzaharLink.3gx", "rb");
+    FILE* plugin = fopen("romfs:/MHGULink.3gx", "rb");
     u64 plugin_size = 0;
     u8 magic[4] = {};
     if (!plugin || !FileSize(plugin, &plugin_size) || plugin_size != man.plugin_size || fread(magic, 1, 4, plugin) != 4 ||
@@ -349,14 +349,14 @@ void Worker(void*) {
     g_job.sd_known = R_SUCCEEDED(rs);
     L("SD card: %llu bytes free (rc 0x%08lX, cluster %lu)", static_cast<unsigned long long>(free_bytes), static_cast<unsigned long>(rs),
       static_cast<unsigned long>(ar.clusterSize));
-    // When 3DS Link is already on the console the user decides, and nothing has been touched yet: a newer version is never replaced by an older package unless
+    // When MHGU-Link is already on the console the user decides, and nothing has been touched yet: a newer version is never replaced by an older package unless
     // the user says so with a key of its own (X), an update asks (A), and a same-version install whose plugin file is not the right one offers to restore it.
     if (action == inst::Action::Update && !Ask(AK_UPDATE)) {
         fclose(cia);
         fclose(plugin);
         g_job.outcome = OUT_LEFT;
         g_job.phase = PH_DONE;
-        L("an older 3DS Link is installed (%u < %u): the user left it as it is", static_cast<unsigned>(cur.version), static_cast<unsigned>(info.version));
+        L("an older MHGU-Link is installed (%u < %u): the user left it as it is", static_cast<unsigned>(cur.version), static_cast<unsigned>(info.version));
         return;
     }
     if (action == inst::Action::Skip) {
@@ -365,7 +365,7 @@ void Worker(void*) {
             fclose(plugin);
             g_job.outcome = OUT_NEWER;
             g_job.phase = PH_DONE;
-            L("a newer 3DS Link is installed (%u > %u): left as it is", static_cast<unsigned>(cur.version), static_cast<unsigned>(info.version));
+            L("a newer MHGU-Link is installed (%u > %u): left as it is", static_cast<unsigned>(cur.version), static_cast<unsigned>(info.version));
             return;
         }
         action = inst::Action::Update; // the user chose to replace the newer one by this older package: from here on it is an update that goes backwards
@@ -394,7 +394,7 @@ void Worker(void*) {
         Fail(rs, "the SD card cannot be read");
         return;
     }
-    // The copy of the app's CIA for the app (dlp/3dslink.cia), compared ONCE as well: it is written (after the app is installed) unless it is already the right file.
+    // The copy of the app's CIA for the app (dlp/MHGULink.cia), compared ONCE as well: it is written (after the app is installed) unless it is already the right file.
     const bool copy_same = SameFileAs(cia, kCopyPath, cia_size);
     {
         struct stat cs;
@@ -457,7 +457,7 @@ void Worker(void*) {
     Result rt = -1, rk = -1;
     if (!unknown) {
         if (installed) {
-            g_job.touched = true; // from here on, if the install fails, the old 3DS Link is gone
+            g_job.touched = true; // from here on, if the install fails, the old MHGU-Link is gone
             g_job.installed_version = -1;
         }
         rt = AM_DeleteTitle(MEDIATYPE_SD, info.tid);
@@ -555,7 +555,7 @@ void Worker(void*) {
     LeaveAppCopy(cia_size, copy_same);   // the app is verified: from here on nothing may turn a good installation into a failure screen (the copy only logs)
     g_job.outcome = g_job.downgrade ? OUT_DOWNGRADED : (action == inst::Action::Update ? OUT_UPDATED : OUT_INSTALLED);
     g_job.phase = PH_DONE;
-    L("done: 3DS Link %s is installed", inst::VersionText(info.version).c_str());
+    L("done: MHGU-Link %s is installed", inst::VersionText(info.version).c_str());
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -574,13 +574,13 @@ const char* StageText(int stage) {
     case ST_FINISH:
         return "Finishing";
     case ST_COPY:
-        return "Saving a copy of 3DS Link";
+        return "Saving a copy of MHGU-Link";
     default:
         return "Checking the result";
     }
 }
 
-// Nothing was changed on the console (the user left it as it is, or a newer 3DS Link stays): the screens draw no bar for it.
+// Nothing was changed on the console (the user left it as it is, or a newer MHGU-Link stays): the screens draw no bar for it.
 bool Unchanged(int outcome) {
     return outcome == OUT_NEWER || outcome == OUT_LEFT;
 }
@@ -588,19 +588,19 @@ bool Unchanged(int outcome) {
 std::string DoneLine(int outcome) {
     switch (outcome) {
     case OUT_UPDATED:
-        return "3DS Link was updated";
+        return "MHGU-Link was updated";
     case OUT_DOWNGRADED:
-        return "3DS Link was replaced by the older version";
+        return "MHGU-Link was replaced by the older version";
     case OUT_REPAIRED:
         return "The plugin file was restored";
     case OUT_CURRENT:
-        return "3DS Link is already installed";
+        return "MHGU-Link is already installed";
     case OUT_NEWER:
-        return "A newer 3DS Link is already installed";
+        return "A newer MHGU-Link is already installed";
     case OUT_LEFT:
         return "Nothing was changed";
     default:
-        return "3DS Link is installed";
+        return "MHGU-Link is installed";
     }
 }
 
@@ -608,15 +608,15 @@ std::string DoneLine(int outcome) {
 std::string ErrorBody() {
     const bool touched = g_job.touched;
     const bool unknown = g_job.console_known == 2;
-    const char* what = unknown && touched ? "Something went wrong. The old 3DS Link was taken off and the new one could not be checked."
-                       : unknown          ? "Something went wrong. What 3DS Link is on this console could not be checked."
-                       : touched          ? "Something went wrong and the old 3DS Link was taken off this console."
-                                          : "Something went wrong. 3DS Link was not touched on this console.";
+    const char* what = unknown && touched ? "Something went wrong. The old MHGU-Link was taken off and the new one could not be checked."
+                       : unknown          ? "Something went wrong. What MHGU-Link is on this console could not be checked."
+                       : touched          ? "Something went wrong and the old MHGU-Link was taken off this console."
+                                          : "Something went wrong. MHGU-Link was not touched on this console.";
     return std::string(what) + (g_can_retry ? " A tries again, B leaves." : " Press B to leave.");
 }
 
 // The question of the decision screen, from what the worker found: the headline, two detail lines, the body of the bottom screen and the button that says yes.
-// (The other button is always B, Leave. The step that takes a newer 3DS Link off is X, not A: the key that confirms everything else is not the one that
+// (The other button is always B, Leave. The step that takes a newer MHGU-Link off is X, not A: the key that confirms everything else is not the one that
 // confirms this.)
 struct AskText {
     std::string headline, line1, line2, body;
@@ -633,28 +633,28 @@ AskText AskScreen() {
     case AK_DOWNGRADE:
         a.headline = "An OLDER version than yours";
         a.color = col::kOff;
-        a.line1 = "This console has 3DS Link " + have + ". This package is " + pkg + ".";
+        a.line1 = "This console has MHGU-Link " + have + ". This package is " + pkg + ".";
         a.line2 = "Installing it takes the newer one off.";
-        a.body = "This console already has 3DS Link " + have + ", which is NEWER than this package (" + pkg +
+        a.body = "This console already has MHGU-Link " + have + ", which is NEWER than this package (" + pkg +
                  "). Installing the package takes the newer version off. Most likely you want to leave it as it is.";
         a.key = "X";
         a.label = "Install older";
         break;
     case AK_REPAIR:
-        a.headline = "3DS Link " + have + " is already installed";
+        a.headline = "MHGU-Link " + have + " is already installed";
         a.color = col::kAccent;
         a.line1 = "Its plugin file is missing or different.";
         a.line2 = "The package has the right one.";
-        a.body = "3DS Link " + have + " is installed, but its plugin file (AzaharLink.3gx) is missing or is not the one of this version. Restore it?";
+        a.body = "MHGU-Link " + have + " is installed, but its plugin file (MHGULink.3gx) is missing or is not the one of this version. Restore it?";
         a.key = "A";
         a.label = "Restore plugin";
         break;
     default:
         a.headline = "Update available";
         a.color = col::kWarn;
-        a.line1 = "3DS Link " + have + "  ->  " + pkg;
+        a.line1 = "MHGU-Link " + have + "  ->  " + pkg;
         a.line2 = std::string("This package is ") + inst::ChangeText(inst::Compare(static_cast<unsigned>(g_job.installed_version), g_job.package_version)) + ".";
-        a.body = "3DS Link " + have + " is installed on this console. This package has " + pkg + " (" +
+        a.body = "MHGU-Link " + have + " is installed on this console. This package has " + pkg + " (" +
                  inst::ChangeText(inst::Compare(static_cast<unsigned>(g_job.installed_version), g_job.package_version)) + "). Update now?";
         a.key = "A";
         a.label = "Update";
@@ -674,11 +674,11 @@ std::string Boot9Heading() {
     return std::string("boot9.bin was not found in ") + guide::kBoot9AppDir + " or " + guide::kBoot9GodModeDir;
 }
 
-// What the bottom screen says about boot9.bin. The words are the user's decision (DlpLink/docs/GUIDA-BOOT9.md): it is not needed to use 3DS Link, only to share;
+// What the bottom screen says about boot9.bin. The words are the user's decision (DlpLink/docs/GUIDA-BOOT9.md): it is not needed to use MHGU-Link, only to share;
 // later is fine, and so is right now, by turning the console off (the guide starts there).
 std::string Boot9Explanation() {
-    return std::string("3DS Link works without it. It is only needed to share 3DS Link and titles with other consoles. You can do it later, or right now: ") +
-           (g_guide_missing ? "the guide is in the 3DS Link app (\"How to get boot9.bin\"), and it starts with turning this console off."
+    return std::string("MHGU-Link works without it. It is only needed to share MHGU-Link and titles with other consoles. You can do it later, or right now: ") +
+           (g_guide_missing ? "the guide is in the MHGU-Link app (\"How to get boot9.bin\"), and it starts with turning this console off."
                             : "the guide shows how, starting with turning this console off.");
 }
 
@@ -699,7 +699,7 @@ void Draw() {
     const AskText ask = asking ? AskScreen() : AskText();
 
     gfx::BeginTop();
-    DrawTitleBar(gfx::kTopW, "3DS Link Installer", "Powered by Gionko", false);
+    DrawTitleBar(gfx::kTopW, "MHGU-Link Installer", "Powered by Gionko", false);
     const u32 stripe = phase == PH_ERR ? col::kOff : (asking ? ask.color : (phase == PH_DONE ? (Unchanged(outcome) ? col::kWarn : col::kOn) : col::kAccent));
     DrawCard(10, 32, 380, 126, stripe);
     DrawDotText(24, 50, col::kOn, col::kText, "Download complete", 0.5f, 340);
@@ -715,7 +715,7 @@ void Draw() {
     } else {
         DrawDotText(24, 74, col::kWarn, col::kText,
                     g_job.action < 0 ? "Checking this console..."
-                                     : (g_job.downgrade ? "Installing the older version..." : (update ? "Updating 3DS Link..." : (keep ? "Refreshing the plugin..." : "Installing 3DS Link..."))),
+                                     : (g_job.downgrade ? "Installing the older version..." : (update ? "Updating MHGU-Link..." : (keep ? "Refreshing the plugin..." : "Installing MHGU-Link..."))),
                     0.5f, 340);
     }
     if (!asking) {
@@ -733,7 +733,7 @@ void Draw() {
         gfx::DrawText(24, 142, 0.38f, col::kDim, "Do not turn the console off.");
     } else if (phase == PH_DONE) {
         gfx::DrawText(24, 124, 0.42f, Unchanged(outcome) ? col::kWarn : col::kOn,
-                      Unchanged(outcome) ? "Nothing was changed on this console." : (outcome == OUT_REPAIRED ? "3DS Link is ready on the HOME menu." : "3DS Link is on the HOME menu."));
+                      Unchanged(outcome) ? "Nothing was changed on this console." : (outcome == OUT_REPAIRED ? "MHGU-Link is ready on the HOME menu." : "MHGU-Link is on the HOME menu."));
         if (notice.top) {
             gfx::DrawFitted(24, 142, 0.38f, 0.34f, 350, col::kWarn, "boot9.bin not found: only needed to share. See the lower screen.");
         }
@@ -743,7 +743,7 @@ void Draw() {
     }
     DrawCard(10, 166, 380, 64, col::kLine);
     gfx::DrawText(24, 182, 0.4f, col::kDim,
-                  g_job.has_package ? Fmt("Package   3DS Link %s", inst::VersionText(g_job.package_version).c_str())
+                  g_job.has_package ? Fmt("Package   MHGU-Link %s", inst::VersionText(g_job.package_version).c_str())
                                     : std::string(phase == PH_ERR ? "Package   (not read)" : "Package   (reading)"));
     const int known = g_job.console_known;
     const int iv = g_job.installed_version;   // read once: the worker changes it while the app is taken off
@@ -762,12 +762,12 @@ void Draw() {
     DrawTitleBar(gfx::kBottomW, asking ? "Your choice" : "Installation", "", running);
     const std::string body = asking ? ask.body
                              : running ? (g_job.action < 0 ? "This console is being checked. HOME and sleep are off until it is done."
-                                          : keep           ? "The plugin of 3DS Link is being refreshed on this console. HOME and sleep are off until it is done."
-                                                           : "3DS Link is being installed on this console. HOME and sleep are off until it is done.")
+                                          : keep           ? "The plugin of MHGU-Link is being refreshed on this console. HOME and sleep are off until it is done."
+                                                           : "MHGU-Link is being installed on this console. HOME and sleep are off until it is done.")
                              : phase == PH_DONE
                                  ? (Unchanged(outcome) ? "Nothing was changed on this console. Press A to go back to the HOME menu."
-                                    : notice.bottom    ? "Done. Press A: the console goes back to the HOME menu, where 3DS Link is waiting."
-                                                       : "Done. Press A: the console goes back to the HOME menu, where 3DS Link is waiting.")
+                                    : notice.bottom    ? "Done. Press A: the console goes back to the HOME menu, where MHGU-Link is waiting."
+                                                       : "Done. Press A: the console goes back to the HOME menu, where MHGU-Link is waiting.")
                                  : ErrorBody();
     const float body_h = gfx::DrawWrapped(16, 40, 288, 0.46f, col::kText, body, notice.bottom ? 3 : 7);
     if (notice.bottom) {   // a card of its own under the sentence, from its real height (the console's font is taller than an emulator's) down to the footer
@@ -804,7 +804,7 @@ void Draw() {
 // When citro2d or the system font cannot start (memory): the same words on the text console, which the project has run on hardware.
 void DrawConsole() {
     consoleClear();
-    printf("3DS Link Installer - Powered by Gionko\n\n");
+    printf("MHGU-Link Installer - Powered by Gionko\n\n");
     const int phase = g_job.phase;
     if (phase == PH_ASK) {
         const AskText a = AskScreen();
@@ -816,8 +816,8 @@ void DrawConsole() {
         printf("\nDo not turn the console off.\n");
     } else if (phase == PH_DONE) {
         printf("%s.\n\nPress A to go back to the HOME menu.\n", DoneLine(g_job.outcome).c_str());
-        if (inst::Boot9NoticeFor(true, g_job.outcome, g_boot9_found).any()) {   // (no pictures on this screen: the guide itself is in the 3DS Link app)
-            printf("\nboot9.bin was not found in %s\nor %s.\n3DS Link works without it; it is only needed\nto share 3DS Link and titles with other\nconsoles. The guide is in the 3DS Link app.\n", guide::kBoot9AppDir,
+        if (inst::Boot9NoticeFor(true, g_job.outcome, g_boot9_found).any()) {   // (no pictures on this screen: the guide itself is in the MHGU-Link app)
+            printf("\nboot9.bin was not found in %s\nor %s.\nMHGU-Link works without it; it is only needed\nto share MHGU-Link and titles with other\nconsoles. The guide is in the MHGU-Link app.\n", guide::kBoot9AppDir,
                    guide::kBoot9GodModeDir);
         }
     } else {
@@ -852,13 +852,13 @@ int main(int, char**) {
         time_t tt = time(nullptr);
         struct tm* lt = localtime(&tt);
         if (g_log && lt) {
-            fprintf(g_log, "\n===== 3DS Link Installer run %04d-%02d-%02d %02d:%02d:%02d =====\n", lt->tm_year + 1900, lt->tm_mon + 1, lt->tm_mday,
+            fprintf(g_log, "\n===== MHGU-Link Installer run %04d-%02d-%02d %02d:%02d:%02d =====\n", lt->tm_year + 1900, lt->tm_mon + 1, lt->tm_mday,
                     lt->tm_hour, lt->tm_min, lt->tm_sec);
         }
     }
     u64 mytid = 0;
     const Result rpid = APT_GetProgramID(&mytid);
-    L("3DS Link Installer start: APT_GetProgramID 0x%08lX %016llX, envIsHomebrew %d", static_cast<unsigned long>(rpid), static_cast<unsigned long long>(mytid),
+    L("MHGU-Link Installer start: APT_GetProgramID 0x%08lX %016llX, envIsHomebrew %d", static_cast<unsigned long>(rpid), static_cast<unsigned long long>(mytid),
       static_cast<int>(envIsHomebrew()));
 
     const Result rcfg = cfguInit();
@@ -946,7 +946,7 @@ int main(int, char**) {
             }
         } else if (g_keys_open) {
             if (phase == PH_ASK) {
-                const bool older = g_job.ask_kind == AK_DOWNGRADE; // the step that takes a newer 3DS Link off has a key of its own: X
+                const bool older = g_job.ask_kind == AK_DOWNGRADE; // the step that takes a newer MHGU-Link off has a key of its own: X
                 g_job.decision = inst::NextDecision(g_job.decision, (down & KEY_B) != 0, (down & (older ? KEY_X : KEY_A)) != 0);
             } else if (phase == PH_ERR && can_work && (down & KEY_A)) {
                 if (th) {   // "Try again": the worker is over (it set the phase last), a new one starts from the top

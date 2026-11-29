@@ -1,7 +1,7 @@
 #!/bin/bash
-# dlpc_check.sh -- the proof of the composer of the Download Play child (AzaharLink/ConfigApp/dlpc/dlpc.c) on the PC. Run_checks.sh calls it (step 6); alone:
+# dlpc_check.sh -- the proof of the composer of the Download Play child (MHGULink/ConfigApp/dlpc/dlpc.c) on the PC. Run_checks.sh calls it (step 6); alone:
 #   MSYS_NO_PATHCONV=1 docker run --rm -v "$(pwd -W):/src" -w /src devkitpro/devkitarm bash DlpLink/tests/dlpc_check.sh
-# It needs what build_all.sh leaves in DlpLink/out (3dslink.cia, 3dslink-child.cia, 3dslink-child.emu.cia, child_romfs/): the real child is the reference.
+# It needs what build_all.sh leaves in DlpLink/out (MHGULink.cia, MHGULink-child.cia, mhgulink-child.emu.cia, child_romfs/): the real child is the reference.
 # Environment (all optional):
 #   DLPC_ARCH=-m32   a 32-bit build, where size_t is 32 bits as on the console (needs a 32-bit libc: the devkitarm image has none, the azl-hle-build image has)
 #   DLPC_MODE=plain  no sanitizers (the speed table, DLPC_BENCH=1, is made this way)
@@ -12,9 +12,9 @@
 . "$(dirname "$0")/../tools/common.sh"
 ARCH="${DLPC_ARCH:-}"; MODE="${DLPC_MODE:-sanitize}"
 W="${DLPC_WORK:-/tmp/dlpc_work}"; B="$W/build"
-D="$ROOT/AzaharLink/ConfigApp"; TS="$D/titleshare/common"; SRC="${DLPC_SRC:-$D/dlpc/dlpc.c}"
+D="$ROOT/MHGULink/ConfigApp"; TS="$D/titleshare/common"; SRC="${DLPC_SRC:-$D/dlpc/dlpc.c}"
 STAGE="$OUT/child_romfs"
-for f in "$OUT/3dslink.cia" "$OUT/3dslink-child.cia" "$OUT/3dslink-child.emu.cia" "$STAGE/AzaharLink.3gx" "$STAGE/manifest.txt"; do
+for f in "$OUT/MHGULink.cia" "$OUT/MHGULink-child.cia" "$OUT/mhgulink-child.emu.cia" "$STAGE/MHGULink.3gx" "$STAGE/manifest.txt"; do
   [ -f "$f" ] || { echo "MANCA: $f (eseguire build_all.sh)"; exit 2; }
 done
 rm -rf "$B"; mkdir -p "$B" "$W"
@@ -32,12 +32,12 @@ gcc $ARCH -std=gnu11 -w $CF -I "$PKG/host/tests" -I "$PKG/host" -c "$PKG/tests/d
 g++ $ARCH -std=c++17 -Wall -Wextra $CF -c "$PKG/tests/dlpc_glue_inst.cpp" -o "$B/glue_inst.o" || exit 1
 g++ $ARCH $CF -Wl,--wrap=calloc -Wl,--wrap=fwrite -Wl,--wrap=fread -Wl,--wrap=rename -o "$B/dlpc_test" "$B/dlpc_test.o" "$B/dlpc.o" "$B/sha256.o" "$B/aes.o" "$B/cia_front.o" "$B/glue_dlph.o" "$B/glue_inst.o" || exit 1
 # the models: from the finished children, with the same tool the build uses
-python3 "$TOOLS/make_model.py" "$OUT/3dslink-child.cia" "$W/child_model.bin" | cut -c1-150 || exit 1
-python3 "$TOOLS/make_model.py" "$OUT/3dslink-child.emu.cia" "$W/child_model.emu.bin" --emu | cut -c1-150 || exit 1
+python3 "$TOOLS/make_model.py" "$OUT/MHGULink-child.cia" "$W/child_model.bin" | cut -c1-150 || exit 1
+python3 "$TOOLS/make_model.py" "$OUT/mhgulink-child.emu.cia" "$W/child_model.emu.bin" --emu | cut -c1-150 || exit 1
 python3 "$TOOLS/make_model.py" --check "$W/child_model.bin" | cut -c1-150 || exit 1
 chmod +x "$CTRTOOL" 2>/dev/null || true
-ARGS=(--work "$W/run" --app "$OUT/3dslink.cia" --plugin "$STAGE/AzaharLink.3gx" --model "$W/child_model.bin" --model-emu "$W/child_model.emu.bin"
-      --ref "$OUT/3dslink-child.cia" --ref-emu "$OUT/3dslink-child.emu.cia" --stage "$STAGE"
+ARGS=(--work "$W/run" --app "$OUT/MHGULink.cia" --plugin "$STAGE/MHGULink.3gx" --model "$W/child_model.bin" --model-emu "$W/child_model.emu.bin"
+      --ref "$OUT/MHGULink-child.cia" --ref-emu "$OUT/mhgulink-child.emu.cia" --stage "$STAGE"
       --verify "$TOOLS/verify_cia.py" --ctrtool "$CTRTOOL" --tools "$TOOLS" --agree "$PKG/tests/dlpc_model_agree.py"
       --expect "$CHILD_NAME" "$CHILD_DESC" "$CHILD_AUTHOR" --tid "00040000$TID_LO" --version16 "$VER16" --version-text "$VERSION")
 [ -f "$ELF_CHILD" ] && ARGS+=(--elf "$ELF_CHILD")
@@ -52,8 +52,8 @@ if [ "${DLPC_BENCH:-0}" != 1 ]; then
     --expect-strings "$CHILD_NAME" "$CHILD_DESC" "$CHILD_AUTHOR" | tail -1 || rc=1
   python3 "$TOOLS/verify_cia.py" "$W/run/composed.emu.cia" --kind child --emu --tid "00040001$TID_LO" --version "$VER16" --romfs-dir "$STAGE" \
     --expect-strings "$CHILD_NAME" "$CHILD_DESC" "$CHILD_AUTHOR" | tail -1 || rc=1
-  cmp "$W/run/composed.cia" "$OUT/3dslink-child.cia" && echo "composed.cia == 3dslink-child.cia (byte for byte)" || rc=1
-  cmp "$W/run/composed.emu.cia" "$OUT/3dslink-child.emu.cia" && echo "composed.emu.cia == 3dslink-child.emu.cia (byte for byte)" || rc=1
+  cmp "$W/run/composed.cia" "$OUT/MHGULink-child.cia" && echo "composed.cia == MHGULink-child.cia (byte for byte)" || rc=1
+  cmp "$W/run/composed.emu.cia" "$OUT/mhgulink-child.emu.cia" && echo "composed.emu.cia == mhgulink-child.emu.cia (byte for byte)" || rc=1
   # the host library's own test of a whole Download Play (a simulated stock console downloads the child, with losses, silences, re-made rooms): with the composed child
   # (it runs in its own folder: its fuzz files must not go to a slow mount)
   echo "-- DlpLink/host/tests/dlph_test.c with the composed child"

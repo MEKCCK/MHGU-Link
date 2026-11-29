@@ -32,8 +32,8 @@ include $(DEVKITARM)/3ds_rules
 #     - <libctru folder>/default_icon.png
 #---------------------------------------------------------------------------------
 APP_TITLE := ChildProbe
-APP_DESCRIPTION := 3DS Link child probe
-APP_AUTHOR	:=	3DS Link
+APP_DESCRIPTION := MHGU-Link child probe
+APP_AUTHOR	:=	MHGU-Link
 TARGET := probe
 BUILD		:=	build
 SOURCES		:=	source

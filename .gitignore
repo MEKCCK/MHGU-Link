@@ -14,8 +14,8 @@ work/
 *.cia
 *.bnr
 # generated resources of the app (build_all.sh makes them)
-AzaharLink/ConfigApp/data/AzaharLink.3gx
-AzaharLink/ConfigApp/data/child_model.bin
+MHGULink/ConfigApp/data/MHGULink.3gx
+MHGULink/ConfigApp/data/child_model.bin
 # the tools get compiled once (tools_ctr/build_tools.sh)
 tools_ctr/makerom
 tools_ctr/ctrtool

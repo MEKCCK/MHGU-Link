@@ -1,11 +1,11 @@
 #!/usr/bin/env python
-"""make_guide.py -- the pictures of the "How to get boot9.bin" guide (AzaharLink/ConfigApp/guide/).
+"""make_guide.py -- the pictures of the "How to get boot9.bin" guide (MHGULink/ConfigApp/guide/).
 
-Usage: python make_guide.py [--check]      (Windows python with Pillow, like AzaharLink/ConfigApp/tools/make_icon.py; run by hand, its OUTPUT is committed)
+Usage: python make_guide.py [--check]      (Windows python with Pillow, like MHGULink/ConfigApp/tools/make_icon.py; run by hand, its OUTPUT is committed)
 
-Input : AzaharLink/ConfigApp/guide/src/snap_*.png -- GodMode9 v2.1.1 screenshots the user made with R+L: 400x480 each, the top screen (400x240) above the
+Input : MHGULink/ConfigApp/guide/src/snap_*.png -- GodMode9 v2.1.1 screenshots the user made with R+L: 400x480 each, the top screen (400x240) above the
         bottom screen (320x240, at x 40..360, y 240..480). The menus are on the bottom screen.
-Output: AzaharLink/ConfigApp/guide/gfx/stepN.png + stepN.t3s for the steps that have a picture (N = step number; step 8 is text only). The Makefiles of the
+Output: MHGULink/ConfigApp/guide/gfx/stepN.png + stepN.t3s for the steps that have a picture (N = step number; step 8 is text only). The Makefiles of the
         app and of the installer (GRAPHICS := the gfx folder) turn each t3s into stepN.t3x with tex3ds and link it in as the symbol stepN_t3x.
 
 Every picture is made the same way: a crop of what matters (a menu, at most 196x82 pixels of the screenshot), the arrows and a highlight drawn on it in the
@@ -26,7 +26,7 @@ import sys
 from PIL import Image, ImageDraw
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-GUIDE = os.path.normpath(os.path.join(HERE, "..", "..", "AzaharLink", "ConfigApp", "guide"))
+GUIDE = os.path.normpath(os.path.join(HERE, "..", "..", "MHGULink", "ConfigApp", "guide"))
 SRC = os.path.join(GUIDE, "src")
 OUT = os.path.join(GUIDE, "gfx")
 

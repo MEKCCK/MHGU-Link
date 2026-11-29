@@ -1,4 +1,4 @@
-// What Download Play's host library (DlpLink/host/dlph.c, the copy in AzaharLink/ConfigApp/dlph/ is the same file) says about a child file: the
+// What Download Play's host library (DlpLink/host/dlph.c, the copy in MHGULink/ConfigApp/dlph/ is the same file) says about a child file: the
 // acceptance conditions of dlph_open (size, TMD, Title ID, the emulator variant refused, the SMDH) and what it would announce (name, version, bytes).
 // dlph.c is built here against the stand-in for <3ds.h> that its own test uses (DlpLink/host/tests/3ds.h); nothing of the network is run, only dlph_open,
 // dlph_get_stats and dlph_close. The hooks the stand-in declares are empty: dlph_open touches none of them.

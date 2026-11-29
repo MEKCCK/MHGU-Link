@@ -1,5 +1,5 @@
-// The decisions of the 3DS Link Installer (the Download Play child) that need no console: how a CIA is read, which result code means what,
-// whether 3DS Link has to be installed, updated or left alone, which files the job writes (the plugin, the copy of the app's CIA) and what they cost on the card,
+// The decisions of the MHGU-Link Installer (the Download Play child) that need no console: how a CIA is read, which result code means what,
+// whether MHGU-Link has to be installed, updated or left alone, which files the job writes (the plugin, the copy of the app's CIA) and what they cost on the card,
 // what the manifest of the package says, when the result screens speak of boot9.bin and which key does what there. Plain C++ with no libctru in it, so
 // DlpLink/tests/child_logic_test.cpp builds this very file on a PC against real CIAs (the fixture and the ones tools/make_*.sh produce).
 // main.cpp is the part that talks to the console (AM, the SD card, the screens).
@@ -25,22 +25,22 @@ using u64 = std::uint64_t;
 // ---------------------------------------------------------------------------------------------
 constexpr u32 kErrNoMemory = 0xC8604C01;
 constexpr u32 kErrPayload = 0xC8604C10;     // the package is damaged: a file of the RomFS is missing or the wrong size
-constexpr u32 kErrNoCia = 0xC8604C11;       // romfs:/3dslink.cia could not be opened
+constexpr u32 kErrNoCia = 0xC8604C11;       // romfs:/MHGULink.cia could not be opened
 constexpr u32 kErrNotCia = 0xC8604C12;      // ... and it is not a CIA we understand
 constexpr u32 kErrShortRead = 0xC8604C13;   // the RomFS ended early
 constexpr u32 kErrShortWrite = 0xC8604C14;  // AM or the SD card took fewer bytes than given
 constexpr u32 kErrCancelled = 0xC8604C15;   // the system asked the app to close in the middle of the work
 constexpr u32 kErrNotVerified = 0xC8604C16; // AM finished but the title is not there with the right version
-constexpr u32 kErrNoPlugin = 0xC8604C17;    // romfs:/AzaharLink.3gx is missing or is not a plugin
+constexpr u32 kErrNoPlugin = 0xC8604C17;    // romfs:/MHGULink.3gx is missing or is not a plugin
 constexpr u32 kErrPluginWrite = 0xC8604C18; // the plugin could not be written to the SD card
 constexpr u32 kErrSdFull = 0xC86044CD;      // FS, description 205: what the file system answers when the card is full
-constexpr u32 kErrNotThis = 0xC8604C19;     // the CIA in the package is not the title the manifest names, or the manifest names a title that is not 3DS Link's
+constexpr u32 kErrNotThis = 0xC8604C19;     // the CIA in the package is not the title the manifest names, or the manifest names a title that is not MHGU-Link's
 
-// The one title this installer installs: 3DS Link (unique id 0x0F83D1, DlpLink/tools/common.sh; the app's own copy of the constant is kAppTid of
-// AzaharLink/ConfigApp/source/dlp_prepare_logic.hpp, and Tests/policy_check.sh holds the two together). The job deletes the title it is about to install, and its ticket,
+// The one title this installer installs: MHGU-Link (unique id 0x0F83D2, DlpLink/tools/common.sh; the app's own copy of the constant is kAppTid of
+// MHGULink/ConfigApp/source/dlp_prepare_logic.hpp, and Tests/policy_check.sh holds the two together). The job deletes the title it is about to install, and its ticket,
 // before it installs the new one; the manifest and the CIA of the package are read from the child's own RomFS, so a package that names another title (damaged, or made
 // by another tool) must not be allowed to delete a game: it is refused whole, whatever the CIA inside says.
-constexpr u64 kAppTid = 0x000400000F83D100ull;
+constexpr u64 kAppTid = 0x000400000F83D200ull;
 
 inline u32 Be32(const u8* p) {
     return static_cast<u32>(p[0]) << 24 | static_cast<u32>(p[1]) << 16 | static_cast<u32>(p[2]) << 8 | p[3];
@@ -133,7 +133,7 @@ inline std::string VersionText(unsigned version) {
 }
 
 // ---------------------------------------------------------------------------------------------
-// What to do with 3DS Link on this console.
+// What to do with MHGU-Link on this console.
 // ---------------------------------------------------------------------------------------------
 enum class Action {
     Install, // not there: install it
@@ -183,7 +183,7 @@ inline const char* ChangeText(Change c) {
     }
 }
 
-// The copy of the app's CIA that the installer leaves at sdmc:/3ds/3DSLink/dlp/3dslink.cia, for the app to compose the Download Play child from on a console that
+// The copy of the app's CIA that the installer leaves at sdmc:/3ds/MHGULink/dlp/MHGULink.cia, for the app to compose the Download Play child from on a console that
 // has only Luma (DlpLink/docs/COMPOSITORE.md, source (a)). It is the CIA of the package, byte for byte, so it takes cia_size on the card. Every job that gets as far
 // as writing (the app installed, updated or replaced, and the same version kept) leaves it, unless the file there is already the right one. It is written AFTER
 // the app is installed and its failure never fails the job: the app is there.
@@ -260,14 +260,14 @@ struct Lockout {
 };
 
 // ---------------------------------------------------------------------------------------------
-// The notice about boot9.bin on the result screens, and the key that opens the guide (AzaharLink/ConfigApp/guide, DlpLink/docs/GUIDA-BOOT9.md).
-// 3DS Link works without boot9.bin; the file is only needed to SHARE (3DS Link Delivery, Titles Delivery). So the installer never insists: when the job
+// The notice about boot9.bin on the result screens, and the key that opens the guide (MHGULink/ConfigApp/guide, DlpLink/docs/GUIDA-BOOT9.md).
+// MHGU-Link works without boot9.bin; the file is only needed to SHARE (MHGU-Link Delivery, Titles Delivery). So the installer never insists: when the job
 // went well and the SD card has no boot9.bin, the result screens say so and offer the guide with a key of its own; nothing waits for it.
 // ---------------------------------------------------------------------------------------------
 // How a job that is over ended, as the screens word it (main.cpp keeps the number in its job record).
 enum Outcome { OUT_NONE = 0, OUT_INSTALLED, OUT_UPDATED, OUT_CURRENT, OUT_NEWER, OUT_LEFT, OUT_DOWNGRADED, OUT_REPAIRED };
 
-// The outcomes that leave a 3DS Link working on this console because of this run: installed, updated, replaced by the older one, the plugin restored, or the
+// The outcomes that leave a MHGU-Link working on this console because of this run: installed, updated, replaced by the older one, the plugin restored, or the
 // same version that was already there (checked and brought up to date). NOT "a newer one stays" and "left as it is" (nothing was done: the screen says so and
 // stops there), and not a failure (that is another screen altogether: the caller passes `done` false).
 inline bool LeavesWorkingApp(int outcome) {
@@ -324,14 +324,14 @@ inline bool PluginHeaderOk(const u8* first, size_t len) {
 // manifest.txt, written by tools/make_dlp_child.sh:
 //   version=1.4.2
 //   version16=1090
-//   tid=000400000F83D100
-//   3dslink.cia=<bytes> <sha256>
-//   AzaharLink.3gx=<bytes> <sha256>
+//   tid=000400000F83D200
+//   MHGULink.cia=<bytes> <sha256>
+//   MHGULink.3gx=<bytes> <sha256>
 // ---------------------------------------------------------------------------------------------
 struct Manifest {
     std::string version;
     u32 version16 = 0;
-    u64 tid = 0;        // the title of 3dslink.cia: the installer installs this one and nothing else
+    u64 tid = 0;        // the title of MHGULink.cia: the installer installs this one and nothing else
     u64 cia_size = 0;
     u64 plugin_size = 0;
     bool has_version16 = false, has_tid = false, has_cia = false, has_plugin = false;
@@ -340,7 +340,7 @@ struct Manifest {
     }
 };
 
-// The manifest names 3DS Link's own title and nothing else (what kAppTid says): the first thing the job checks, before it looks at the CIA.
+// The manifest names MHGU-Link's own title and nothing else (what kAppTid says): the first thing the job checks, before it looks at the CIA.
 inline bool NamesApp(const Manifest& m) {
     return m.tid == kAppTid;
 }
@@ -371,10 +371,10 @@ inline Manifest ParseManifest(const std::string& text) {
         } else if (key == "tid") {
             m.tid = std::strtoull(value.c_str(), nullptr, 16);
             m.has_tid = !value.empty();
-        } else if (key == "3dslink.cia") {
+        } else if (key == "MHGULink.cia") {
             m.cia_size = std::strtoull(value.c_str(), nullptr, 10);
             m.has_cia = true;
-        } else if (key == "AzaharLink.3gx") {
+        } else if (key == "MHGULink.3gx") {
             m.plugin_size = std::strtoull(value.c_str(), nullptr, 10);
             m.has_plugin = true;
         }

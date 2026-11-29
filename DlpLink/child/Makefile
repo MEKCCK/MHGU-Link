@@ -32,26 +32,26 @@ include $(DEVKITARM)/3ds_rules
 #     - <libctru folder>/default_icon.png
 #---------------------------------------------------------------------------------
 # The strings of the SMDH: smdhtool puts the title (APP_TITLE) in the short description of every language, the description in the long one and the
-# author in the publisher. Download Play shows the SHORT description as the name of the child and the LONG one under it: "3DS Link Installer",
+# author in the publisher. Download Play shows the SHORT description as the name of the child and the LONG one under it: "MHGU-Link Installer",
 # "Powered by Gionko · vX.Y.Z" (63 and 127 characters at most).
-APP_TITLE := 3DS Link Installer
-# The version of 3DS Link is ONE number, the file VERSION of AzaharLink/ (AzaharLink/Tests/set_version.py): the line under the name says it.
-APP_VERSION := $(shell cat $(TOPDIR)/../../AzaharLink/VERSION)
+APP_TITLE := MHGU-Link Installer
+# The version of MHGU-Link is ONE number, the file VERSION of MHGULink/ (MHGULink/Tests/set_version.py): the line under the name says it.
+APP_VERSION := $(shell cat $(TOPDIR)/../../MHGULink/VERSION)
 APP_DESCRIPTION := Powered by Gionko · v$(APP_VERSION)
 APP_AUTHOR	:=	Gionko
 TARGET := child
 BUILD		:=	build
-# The guide "How to get boot9.bin" is the app's own module (AzaharLink/ConfigApp/guide: guide.cpp and the pictures of GodMode9's steps, one t3x each): the
+# The guide "How to get boot9.bin" is the app's own module (MHGULink/ConfigApp/guide: guide.cpp and the pictures of GodMode9's steps, one t3x each): the
 # installer shows it when the job is done and the SD card has no boot9.bin. It draws with this folder's gfx:: (the same functions as the app's), and its
 # pictures travel inside the child: every KB is air time on Download Play (DlpLink/docs/GUIDA-BOOT9.md, "Dimensioni").
-GUIDE		:=	../../AzaharLink/ConfigApp/guide
+GUIDE		:=	../../MHGULink/ConfigApp/guide
 SOURCES		:=	source $(GUIDE)
 DATA		:=
 INCLUDES	:=	source $(GUIDE)
 GRAPHICS	:=	$(GUIDE)/gfx
 GFXBUILD	:=	$(BUILD)
-# The icon of the app (the same file 3DS Link's own SMDH is made from): one picture for the app, the installer and the Download Play list.
-ICON		:=	../../AzaharLink/ConfigApp/icon.png
+# The icon of the app (the same file MHGU-Link's own SMDH is made from): one picture for the app, the installer and the Download Play list.
+ICON		:=	../../MHGULink/ConfigApp/icon.png
 #ROMFS		:=	romfs
 #GFXBUILD	:=	$(ROMFS)/gfx
 
@@ -211,7 +211,7 @@ else
 $(OUTPUT).3dsx	:	$(OUTPUT).elf $(_3DSXDEPS)
 
 # the strings of the SMDH carry the version: a new VERSION makes a new SMDH (without this line make says "up to date" and the old numbers stay in it)
-$(OUTPUT).smdh	:	$(TOPDIR)/../../AzaharLink/VERSION
+$(OUTPUT).smdh	:	$(TOPDIR)/../../MHGULink/VERSION
 
 $(OFILES_SOURCES) : $(HFILES)
 

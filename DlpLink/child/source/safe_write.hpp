@@ -1,5 +1,5 @@
 // How the installer puts a file of its package on the SD card, and how it tells that the file already there is the right one: the plugin and the copy of the
-// app's CIA (sdmc:/3ds/3DSLink/dlp/3dslink.cia, which the app composes the Download Play child from: DlpLink/docs/COMPOSITORE.md) go the same way. Plain stdio and
+// app's CIA (sdmc:/3ds/MHGULink/dlp/MHGULink.cia, which the app composes the Download Play child from: DlpLink/docs/COMPOSITORE.md) go the same way. Plain stdio and
 // stat with no libctru in it, so DlpLink/tests/child_logic_test.cpp builds this very file on a PC and runs it on a temp folder (the log, the progress and the
 // "the system is closing" flag are three small hooks that main.cpp fills from its job record).
 #pragma once
@@ -137,7 +137,7 @@ inline bool WriteWhole(FILE* in, std::uint64_t size, const Target& t, std::uint8
     return ok;
 }
 
-// The copy of the app's CIA for the app: the file `src_path` (romfs:/3dslink.cia, `size` bytes) written into `dir` as `t`, through a .part file and a rename, then read
+// The copy of the app's CIA for the app: the file `src_path` (romfs:/MHGULink.cia, `size` bytes) written into `dir` as `t`, through a .part file and a rename, then read
 // back against the source from its final place (a copy that does not match is taken away: the app would refuse it anyway, and a missing file is written again next
 // time). Nothing is started when the system is already closing the app. False on any failure, logged with its errno; the caller treats it as a courtesy that failed,
 // never as a failure of the job.

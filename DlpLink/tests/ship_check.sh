@@ -13,9 +13,9 @@
 # SHIP_KEEP=DIR: copy the two composed children there (child.cia, child.emu.cia) and their SHA-256, for the emulator pass.
 . "$(dirname "$0")/../tools/common.sh"
 W="${SHIP_WORK:-/tmp/ship_work}"
-APP="${SHIP_APP:-$OUT/3dslink.cia}"; PLUGIN="${SHIP_PLUGIN:-$PLUGIN_3GX}"
+APP="${SHIP_APP:-$OUT/MHGULink.cia}"; PLUGIN="${SHIP_PLUGIN:-$PLUGIN_3GX}"
 MODEL="${SHIP_MODEL:-$OUT/child_model.bin}"; MODEL_EMU="${SHIP_MODEL_EMU:-$OUT/child_model.emu.bin}"
-D="$ROOT/AzaharLink/ConfigApp"; TS="$D/titleshare/common"
+D="$ROOT/MHGULink/ConfigApp"; TS="$D/titleshare/common"
 for f in "$APP" "$PLUGIN" "$MODEL" "$MODEL_EMU" "$ELF_LINK" "$ELF_CHILD"; do
   [ -f "$f" ] || { echo "MANCA: $f (eseguire build_all.sh)"; exit 2; }
 done
@@ -26,9 +26,9 @@ echo "== 7. the model that ships (made without the app) composes the child"
 gcc -O2 -std=gnu11 -Wall -Wextra -I "$D/dlpc" -I "$TS" "$PKG/tests/dlpc_compose.c" "$D/dlpc/dlpc.c" "$TS/sha256.c" "$TS/aes.c" -o "$W/dlpc_compose" || exit 1
 
 stage_for() {   # stage_for <dir> <app.cia>: the three files the composer must have put in the RomFS (the same recipe as make_dlp_child.sh)
-  mkdir -p "$1"; cp "$2" "$1/3dslink.cia"; cp "$PLUGIN" "$1/AzaharLink.3gx"
+  mkdir -p "$1"; cp "$2" "$1/MHGULink.cia"; cp "$PLUGIN" "$1/MHGULink.3gx"
   { echo "version=$VERSION"; echo "version16=$VER16"; echo "tid=00040000$TID_LO"
-    for f in 3dslink.cia AzaharLink.3gx; do echo "$f=$(stat -c %s "$1/$f") $(sha256sum "$1/$f" | cut -d' ' -f1)"; done; } > "$1/manifest.txt"
+    for f in MHGULink.cia MHGULink.3gx; do echo "$f=$(stat -c %s "$1/$f") $(sha256sum "$1/$f" | cut -d' ' -f1)"; done; } > "$1/manifest.txt"
 }
 same_bytes() {   # same_bytes <a> <b> <what>
   if cmp -s "$1" "$2"; then echo "OK   $3 ($(stat -c %s "$1") bytes, sha256 $(sha256sum "$1" | cut -c1-16))"; else echo "FAIL $3: the files differ"; rc=1; fi
@@ -49,12 +49,12 @@ same_bytes "$W/m1.bin" "$MODEL" "the model of the composed child is the shipped 
 same_bytes "$W/m1.emu.bin" "$MODEL_EMU" "the model of the composed child is the shipped model (emulator variant)"
 echo "-- 3. another app, the same model: a second makerom run of the same ELF is another CIA of the same title and version"
 mkdir -p "$W/app2"
-OUT="$W/app2" bash "$TOOLS/make_3dslink_cia.sh" > "$W/app2/make.log" 2>&1 || { echo "FAIL the second app CIA could not be made (see $W/app2/make.log)"; tail -5 "$W/app2/make.log"; rc=1; }
-if [ -f "$W/app2/3dslink.cia" ]; then
-  if cmp -s "$APP" "$W/app2/3dslink.cia"; then echo "FAIL the second app CIA is the same file as the first one: nothing was proven"; rc=1
-  else echo "OK   the second app CIA is another file ($(stat -c %s "$W/app2/3dslink.cia") bytes against $(stat -c %s "$APP"), sha256 $(sha256sum "$W/app2/3dslink.cia" | cut -c1-16) against $(sha256sum "$APP" | cut -c1-16))"; fi
-  stage_for "$W/stage2" "$W/app2/3dslink.cia"
-  "$W/dlpc_compose" "$MODEL" "$W/app2/3dslink.cia" "$PLUGIN" "$VERSION" "$W/child2.cia" || rc=1
+OUT="$W/app2" bash "$TOOLS/make_mhgulink_cia.sh" > "$W/app2/make.log" 2>&1 || { echo "FAIL the second app CIA could not be made (see $W/app2/make.log)"; tail -5 "$W/app2/make.log"; rc=1; }
+if [ -f "$W/app2/MHGULink.cia" ]; then
+  if cmp -s "$APP" "$W/app2/MHGULink.cia"; then echo "FAIL the second app CIA is the same file as the first one: nothing was proven"; rc=1
+  else echo "OK   the second app CIA is another file ($(stat -c %s "$W/app2/MHGULink.cia") bytes against $(stat -c %s "$APP"), sha256 $(sha256sum "$W/app2/MHGULink.cia" | cut -c1-16) against $(sha256sum "$APP" | cut -c1-16))"; fi
+  stage_for "$W/stage2" "$W/app2/MHGULink.cia"
+  "$W/dlpc_compose" "$MODEL" "$W/app2/MHGULink.cia" "$PLUGIN" "$VERSION" "$W/child2.cia" || rc=1
   python3 "$TOOLS/verify_cia.py" "$W/child2.cia" --kind child --tid "00040001$TID_LO" --version "$VER16" --romfs-dir "$W/stage2" --elf "$ELF_CHILD" \
     --expect-strings "${EXPECT[@]}" | tail -1 || rc=1
   if cmp -s "$W/child.cia" "$W/child2.cia"; then echo "FAIL the two children are the same file"; rc=1; else echo "OK   the two children are two files (their RomFS carries two apps)"; fi

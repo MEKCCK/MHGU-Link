@@ -1,10 +1,10 @@
-// dlpc_test.c -- PC proof of the composer of the Download Play child (AzaharLink/ConfigApp/dlpc/dlpc.c, contract dlpc.h, design DlpLink/docs/COMPOSITORE.md).
+// dlpc_test.c -- PC proof of the composer of the Download Play child (MHGULink/ConfigApp/dlpc/dlpc.c, contract dlpc.h, design DlpLink/docs/COMPOSITORE.md).
 // It composes from the REAL files (the app's CIA, the plugin, the models that DlpLink/tools/make_model.py makes from the finished children) and checks:
 //   1  the composed children are byte for byte the ones makerom + finalize_child.py made (both variants), their RomFS holds the three files and the manifest,
 //      the progress contract (stages in order, 0..total, no gap past 64 KB), memory and size announcements, determinism, a stale file replaced
 //   2  the real child decrypted with the zero key is the emulator child except flags, access descriptor and the TMD hashes that follow
 //   3  the independent tools: verify_cia.py (VALIDO, the same counts as for the reference), ctrtool (extracts the same three files)
-//   4  the acceptors: dlph_open (name '3DS Link Installer', version, bytes, blocks; the emulator child refused) and the installer's own ParseCia/ParseManifest
+//   4  the acceptors: dlph_open (name 'MHGU-Link Installer', version, bytes, blocks; the emulator child refused) and the installer's own ParseCia/ParseManifest
 //   5  a cancel at EVERY callback of a whole job (and none left behind)
 //   6  errors: damaged/truncated/foreign models, versions, payloads that are not what they should be, read failures, sizes past the limit (including 2^63 and
 //      UINT64_MAX), unwritable output, out of memory; never a file left behind
@@ -63,11 +63,11 @@ static struct {
     uint64_t tid;
     unsigned v16;
     int bench, quick;
-} O = {.python = "python3", .vtext = "1.0.0", .tid = 0x000400000F83D100ull, .v16 = 1024};
+} O = {.python = "python3", .vtext = "1.0.0", .tid = 0x000400000F83D200ull, .v16 = 1024};
 
 static void usage(void) {
-    printf("usage: dlpc_test --work DIR --app 3dslink.cia --plugin AzaharLink.3gx --model child_model.bin --model-emu child_model.emu.bin\n"
-           "                 [--ref 3dslink-child.cia] [--ref-emu 3dslink-child.emu.cia] [--stage child_romfs_dir]\n"
+    printf("usage: dlpc_test --work DIR --app MHGULink.cia --plugin MHGULink.3gx --model child_model.bin --model-emu child_model.emu.bin\n"
+           "                 [--ref MHGULink-child.cia] [--ref-emu mhgulink-child.emu.cia] [--stage child_romfs_dir]\n"
            "                 [--verify verify_cia.py] [--python python3] [--ctrtool ctrtool] [--tools DlpLink/tools] [--agree dlpc_model_agree.py]\n"
            "                 [--expect NAME DESC AUTHOR] [--elf child.elf] [--tid HEX] [--version16 N] [--version-text 1.0.0] [--bench] [--quick]\n");
     exit(2);
@@ -364,7 +364,7 @@ static dlpc_result compose(const dlpc_job* j) {
 // ---------------------------------------------------------------------------------------------------------------------------------------------------------
 // an independent reader of a composed child: CIA -> NCCH -> RomFS (zero-key decryption when the NCCH says so) -> IVFC -> level 3 -> the three files
 // ---------------------------------------------------------------------------------------------------------------------------------------------------------
-static const char* const NAMES[3] = {"3dslink.cia", "AzaharLink.3gx", "manifest.txt"};
+static const char* const NAMES[3] = {"MHGULink.cia", "MHGULink.3gx", "manifest.txt"};
 typedef struct {
     uint8_t* region;
     size_t rsize;
@@ -461,7 +461,7 @@ static size_t expect_manifest(char* out, size_t cap, const uint8_t* app, size_t 
     sha256(plug, pn, h2);
     hex32(h1, x1);
     hex32(h2, x2);
-    return (size_t) snprintf(out, cap, "version=%s\nversion16=%u\ntid=%016llX\n3dslink.cia=%zu %s\nAzaharLink.3gx=%zu %s\n", O.vtext, O.v16, (unsigned long long) O.tid, an, x1, pn,
+    return (size_t) snprintf(out, cap, "version=%s\nversion16=%u\ntid=%016llX\nMHGULink.cia=%zu %s\nMHGULink.3gx=%zu %s\n", O.vtext, O.v16, (unsigned long long) O.tid, an, x1, pn,
                              x2);
 }
 
@@ -736,7 +736,7 @@ static void t_acceptors(void) {
     unsigned long cb = 0, tb = 0, bl = 0, rcb = 0, rtb = 0, rbl = 0;
     const int ok = dlpc_glue_dlph(COMP_PATH[0], name, sizeof(name), &ver, &tid, &cb, &tb, &bl);
     CHECK(ok, "dlph_open refuses the composed shipping child");
-    CHECK(strcmp(name, O.name ? O.name : "3DS Link Installer") == 0 && ver == O.v16 && tid == (0x0004000100000000ull | (O.tid & 0xFFFFFFFFull)), "dlph announces '%s' v%u tid %llX", name,
+    CHECK(strcmp(name, O.name ? O.name : "MHGU-Link Installer") == 0 && ver == O.v16 && tid == (0x0004000100000000ull | (O.tid & 0xFFFFFFFFull)), "dlph announces '%s' v%u tid %llX", name,
           ver, tid);
     CHECK(cb == COMP_N[0] && tb > 0 && tb < cb && bl >= 1, "dlph: %lu bytes, %lu to download, %lu blocks", cb, tb, bl);
     printf("   dlph_open accepts the shipping child: '%s', version %u, %lu bytes (%lu to download, %lu blocks of 182 x 1440)\n", name, ver, cb, tb, bl);
@@ -922,7 +922,7 @@ static void t_errors(void) {
         j.version16 = (uint16_t) (O.v16 + 1);
         try_job(j, "version16 not that of the model", DLPC_E_VERSION);
         {   // a version TEXT that is another patch than the model's (the model says O.v16: the text of the version before or after it, never a number written in the test: it was "1.0.1",
-            // which was another version only while 3DS Link was 1.0.0)
+            // which was another version only while MHGU-Link was 1.0.0)
             char other_text[32];
             const unsigned v = O.v16 ^ 1u;
             snprintf(other_text, sizeof(other_text), "%u.%u.%u", v >> 10, (v >> 4) & 63, v & 15);
@@ -1388,8 +1388,8 @@ static void t_sizes(void) {
             if (cases[i].python && O.verify && !O.quick) {
                 char dir[1024]; snprintf(dir, sizeof(dir), "%s/synstage", O.work);
                 run_cmd(P("rm -rf '%s' && mkdir -p '%s'", dir, dir));
-                save(P("%s/3dslink.cia", dir), app, an);
-                save(P("%s/AzaharLink.3gx", dir), plug, cases[i].plugin);
+                save(P("%s/MHGULink.cia", dir), app, an);
+                save(P("%s/MHGULink.3gx", dir), plug, cases[i].plugin);
                 char man[512];
                 const size_t mn = expect_manifest(man, sizeof(man), app, an, plug, cases[i].plugin);
                 save(P("%s/manifest.txt", dir), man, mn);

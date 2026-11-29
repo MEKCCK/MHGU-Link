@@ -15,13 +15,13 @@
 | **The debug log** | writes one slice at a time and steps aside while the game uses the card (before, *New Super Mario Bros. 2*, *Fantasy Life*, *Tekken* and *Kirby Battle Royale* stalled or fell with it on) | *Tekken* sessions with the log on ran clean; not every game of that list was tried again | 1.1.4 |
 | ***Ridge Racer 3D*, *Pac-Man & Galaga Dimensions*** | start on a New 3DS (the plugin's service thread goes to the first core for these titles) | both start, a race of *Ridge Racer 3D* played. *Ocarina of Time 3D* has the same entry, not tried | 1.1.4 |
 | **Enable Titles** | lists only games sold as games, not homebrew | checked on a PC; used on consoles in the tests | 1.1.4 |
-| **The settings file** | `AzaharLink.ini` is written whole or not at all, from the app and from the in-game menu, so a power cut cannot leave it empty | consoles | 1.1.4 |
+| **The settings file** | `MHGULink.ini` is written whole or not at all, from the app and from the in-game menu, so a power cut cannot leave it empty | consoles | 1.1.4 |
 | **The chat** | after the keyboard closes, a key still held does not reach the game until it is released | - | 1.1.4 |
 
 ### Good to know
 
-* A child is installed on the SD card, hidden from HOME, and is removed from the page when you switch the game off. To install it, the system's AM service writes the title's ticket in the NAND's ticket database, as FBI does for any title; 3DS Link writes nothing else in the NAND, and removes the ticket again when the child goes.
-* **After a Download Play child, open 3DS Link before starting anything else** (or restart the console). The closed child stays in memory, about 64 MB, until 3DS Link starts and frees it; another game or `ftpd` started first can fail to map its memory.
+* A child is installed on the SD card, hidden from HOME, and is removed from the page when you switch the game off. To install it, the system's AM service writes the title's ticket in the NAND's ticket database, as FBI does for any title; MHGU-Link writes nothing else in the NAND, and removes the ticket again when the child goes.
+* **After a Download Play child, open MHGU-Link before starting anything else** (or restart the console). The closed child stays in memory, about 64 MB, until MHGU-Link starts and frees it; another game or `ftpd` started first can fail to map its memory.
 
 ### Not fixed or not tried
 
@@ -36,7 +36,7 @@
 
 **Luigi's Mansion (2018) now speaks the real Download Play, so consoles and Azahar play it together, and Fantasy Life reaches the room: the plugin now uses the game's own network connection. Tried with two consoles of the New 3DS family and with Azahar on a PC; not tried on an Old 3DS.**
 
-> Where the reports came from. [Issue 7](https://github.com/gionko/3DS-Link/issues/7) sent the logs of *Luigi's Mansion* between a 3DS and Azahar, taken at the same moment from both sides: Azahar joined the 3DS's network, then waited for Download Play packets that never came. A tester found that *Fantasy Life* never reached the room. A fork of 3DS Link (klark231) pointed out the order in which the plugin is created at the start of a game.
+> Where the reports came from. [Issue 7](https://github.com/gionko/3DS-Link/issues/7) sent the logs of *Luigi's Mansion* between a 3DS and Azahar, taken at the same moment from both sides: Azahar joined the 3DS's network, then waited for Download Play packets that never came. A tester found that *Fantasy Life* never reached the room. A fork of MHGU-Link (klark231) pointed out the order in which the plugin is created at the start of a game.
 >
 > What was tried. On 9 November 2026, with the debug log on: a New 2DS XL, a New 3DS XL over the internet, and Azahar on a PC, all in one room. *Luigi's Mansion*: the New 2DS XL hosted and the New 3DS XL joined; the New 2DS XL hosted and Azahar joined; Azahar hosted and the New 2DS XL joined. All three played. *Fantasy Life*: the New 2DS XL hosted, and the New 3DS XL joined, then Azahar joined. Both played. **Not tried on any Old 3DS or Old 2DS.** A console with 1.0.14 or later is offered this version by the app; an older one installs it by hand.
 
@@ -69,8 +69,8 @@
 *Luigi's Mansion* finds the other player through Download Play, as if it sent its game to them. On a real 3DS, the system's Download Play cannot run in a room (the console stays on your access point), so the plugin answers the game's Download Play itself.
 
 **Until 1.1.2: a lobby of our own.**
-* The host's beacon held a short announcement of 3DS Link's own, and the steps of the join went over a private channel.
-* Two consoles with 3DS Link understood each other. Two Azahar instances understood each other too, with Azahar's own Download Play.
+* The host's beacon held a short announcement of MHGU-Link's own, and the steps of the join went over a private channel.
+* Two consoles with MHGU-Link understood each other. Two Azahar instances understood each other too, with Azahar's own Download Play.
 * Azahar did not understand the console: it joined as a spectator, waited one second for the title information, and gave up.
 
 **Since 1.1.3: the real Download Play, for this game only.**
@@ -111,7 +111,7 @@ The console's network service keeps one context per game, and the first to open 
 | The chat's keyboard | - | it **stays open after Send**, for the next message; **Close** shuts it and keeps the draft. HOME, the power button and the lid close it too, and the draft stays | 1.1.2 |
 | The plugin's notices | - | in the corner **opposite** the chat, so they do not cover it | 1.1.2 |
 | Who joins and who leaves | nothing told | a line in the chat: "*name* joined the room", "*name* left the room". Tried on two New 3DS | 1.1.2 |
-| **The in-game menu, rebuilt** | the framework's menu | 3DS Link's own menu: the room you are in, another room (yours or a public lobby, with its ping), leave or join, the chat's switch and corner, the debug log. Still **off by default**; the standard keys are now **`L + Right + Select`** for the menu (a file that still holds `L+R+Select` takes them) and **`L + Left + Select`** for the chat's keyboard; `B` closes | 1.1.2 |
+| **The in-game menu, rebuilt** | the framework's menu | MHGU-Link's own menu: the room you are in, another room (yours or a public lobby, with its ping), leave or join, the chat's switch and corner, the debug log. Still **off by default**; the standard keys are now **`L + Right + Select`** for the menu (a file that still holds `L+R+Select` takes them) and **`L + Left + Select`** for the chat's keyboard; `B` closes | 1.1.2 |
 | How the game is hooked (every console) | on an Old 3DS, two words of the game rewritten at every trip to HOME | one word per call site, written once before the game starts; the real system call is made in a small page that HOME does not take away. On an Old 3DS: the sequence of the *LEGO Batman 2* dumps needs a hook that is written again, and it no longer is (checked on a PC); **not tried on an Old 3DS**. On a New 3DS: it ran in every test | 1.1.2 |
 | Old 3DS: HOME and back many times in the same game | from the 13th time the plugin no longer saw the HOME button; a later return could wake the game up in memory that is gone | the plugin keeps seeing it; **not tried on an Old 3DS** | 1.1.2 |
 | Old 3DS: a game that opens a system window of its own (an error message, for example), in a room | it could crash with no button pressed ([issue 5](https://github.com/gionko/3DS-Link/issues/5)) | handled like HOME; **not tried on an Old 3DS** | 1.1.2 |
@@ -120,9 +120,9 @@ The console's network service keeps one context per game, and the first to open 
 | Closing a game after using the chat | in the test builds, the game stayed in memory and its next launch crashed | fixed: tried on two New 3DS with *Monster Hunter XX* | 1.1.2 |
 | A game started right after another one was closed | once, on a test build, it crashed at start in the plugin framework, which had not got its link to Luma's plugin loader | the link is tried again for about 2 s; without it the plugin stays out of the game and says *"restart the game"*. On the consoles the link always came at the first try: the retries ran on a PC only | 1.1.2 |
 | "Couldn't set memblock size" on a New 3DS | seen on one New 3DS XL with test builds of 1.1.2, and once the console then stopped | an exit guard puts Luma's state right when the game exits, so that Luma learns that the game ended. Tried in 29 closes on two New 3DS: no crash, no message; **the guard never had to act** | 1.1.2 |
-| 3DS Link opened right after a game was closed | it took the free memory to the byte, and in a test build it stopped at start when a little was still held | it waits up to 3 s and starts with the memory there is (`3DSLink-heap.log`); if a closed game is still in memory, a window says to restart the console. The wait was seen on two New 3DS | 1.1.2 |
+| MHGU-Link opened right after a game was closed | it took the free memory to the byte, and in a test build it stopped at start when a little was still held | it waits up to 3 s and starts with the memory there is (`MHGULink-heap.log`); if a closed game is still in memory, a window says to restart the console. The wait was seen on two New 3DS | 1.1.2 |
 | *Luigi's Mansion* (2018) | the local multiplayer said the wireless was off | the Download Play lobby is provided inside the room, as for the Kirby games and *Mario Tennis Open*. Tried once between two New 3DS (3DS to 3DS): it played. **With an Azahar player: not tried**. No score yet | 1.1.2 |
-| The debug log | | `AzaharLink.luma.log`, the sleep trail kept in `AzaharLink.sleep.1.log` instead of deleted, new lines for the swap, the hook's page and the exit (see below) | 1.1.2 |
+| The debug log | | `MHGULink.luma.log`, the sleep trail kept in `MHGULink.sleep.1.log` instead of deleted, new lines for the swap, the hook's page and the exit (see below) | 1.1.2 |
 
 ### Not fixed or not tried
 
@@ -203,14 +203,14 @@ All of this was tested on a PC and in the gate simulator: **not tried on an Old 
 
 In the test builds, a game in which the chat's keyboard had been opened stayed in memory after HOME → Close: 4 times out of 4 with the keyboard used, 0 out of 5 without. The next launch of a game that sizes its heap on the free memory, *Monster Hunter XX*, found none and stopped at once. The cause: to count the game's threads the input copy called `svcGetThreadList`, and the kernel takes a reference to the process there and never gives it back. The process ended but was never freed. The threads are now counted with `svcGetProcessInfo` (type 7), which gives the reference back, and a rule of the policy check forbids `svcGetThreadList` in the plugin and in the app. Tried on two New 3DS with *Monster Hunter XX* in the same room and the chat used as before: the game never stayed, and the next launch found all its memory.
 
-3DS Link also checks at start whether a closed game is still in memory, writes what it sees in `3DSLink-census.log` and shows the window *A game is still in memory*.
+MHGU-Link also checks at start whether a closed game is still in memory, writes what it sees in `MHGULink-census.log` and shows the window *A game is still in memory*.
 
 </details>
 
 <details>
 <summary>The link to Luma's plugin loader</summary>
 
-On a New 2DS XL, a game started right after another one was closed crashed at start inside the plugin framework: its main thread had not got a session to Luma's plugin loader (`plg:ldr`), ignored the failure, and read address 0 the first time it asked for an event. Why the loader's port was busy is not known. The plugin now wraps that link: up to 100 tries 20 ms apart, and a try counts only with a session and its arbiter. Asking for an event with no link answers "no event". If the link never comes, the plugin stays out of the game (no capture, no socket buffer, no hooks) and says once on the screen: *"3DS Link: the plugin could not talk to Luma's plugin loader: restart the game"*. A line goes to `AzaharLink.log` at once, at every debug level, when it took more than one try or failed.
+On a New 2DS XL, a game started right after another one was closed crashed at start inside the plugin framework: its main thread had not got a session to Luma's plugin loader (`plg:ldr`), ignored the failure, and read address 0 the first time it asked for an event. Why the loader's port was busy is not known. The plugin now wraps that link: up to 100 tries 20 ms apart, and a try counts only with a session and its arbiter. Asking for an event with no link answers "no event". If the link never comes, the plugin stays out of the game (no capture, no socket buffer, no hooks) and says once on the screen: *"MHGU-Link: the plugin could not talk to Luma's plugin loader: restart the game"*. A line goes to `MHGULink.log` at once, at every debug level, when it took more than one try or failed.
 
 </details>
 
@@ -228,19 +228,19 @@ On a New 2DS XL, a game started right after another one was closed crashed at st
 <details>
 <summary>Luigi's Mansion (2018) and Mario Party: Island Tour</summary>
 
-Both open the Download Play service as soon as local multiplayer is chosen: *Luigi's Mansion* `dlp:SRVR` and `dlp:FKCL` InitializeWithName, *Island Tour* `dlp:SRVR` Initialize, all answered `0xC940AC04` (wireless off) in the logs. It is the pattern of the Kirby games and *Mario Tennis Open*, so *Luigi's Mansion* is now in the plugin's table of lobby games: Europe (seen), USA, Japan and Korea (from 3DS Link's catalogue, not seen). The friend code seed is the lobby's, as for the Kirby games; *Mario Tennis Open* needed the console's own, so if a console stops at the synchronisation, that is the first thing to look at. With the lobby it played between two New 3DS (3DS to 3DS; not tried with an Azahar player). *Island Tour* was given the same lobby in a test build and did not play with it: it was taken out of the table again and waits for 1.1.3. *Luigi's Mansion 2* (Dark Moon) is another game, which plays without the lobby (see [Tested games](README.md#tested-games)).
+Both open the Download Play service as soon as local multiplayer is chosen: *Luigi's Mansion* `dlp:SRVR` and `dlp:FKCL` InitializeWithName, *Island Tour* `dlp:SRVR` Initialize, all answered `0xC940AC04` (wireless off) in the logs. It is the pattern of the Kirby games and *Mario Tennis Open*, so *Luigi's Mansion* is now in the plugin's table of lobby games: Europe (seen), USA, Japan and Korea (from MHGU-Link's catalogue, not seen). The friend code seed is the lobby's, as for the Kirby games; *Mario Tennis Open* needed the console's own, so if a console stops at the synchronisation, that is the first thing to look at. With the lobby it played between two New 3DS (3DS to 3DS; not tried with an Azahar player). *Island Tour* was given the same lobby in a test build and did not play with it: it was taken out of the table again and waits for 1.1.3. *Luigi's Mansion 2* (Dark Moon) is another game, which plays without the lobby (see [Tested games](README.md#tested-games)).
 
 </details>
 
 <details>
 <summary>New lines in the debug log</summary>
 
-* `AzaharLink.luma.log`: written to the card at once, with the debug log off too: a line when the exit guard is installed, and one the first time Luma's state word reads "none" while the game runs (title, process, seconds since the start).
-* `AzaharLink.log`: `startup: a closed game is still in memory`, at every debug level; the line about the plugin loader's link (above).
-* The sleep trail (`AzaharLink.sleep.log`): kept in `AzaharLink.sleep.1.log` instead of deleted, written in batches, with a header (title, process, start time) and a count of the lines lost to a full queue. New entries for HOME, the return and the exit with Luma's state word, read from memory that bypasses the cache (the first reads came from the cache and could be stale), and the five lines of the exit guard.
+* `MHGULink.luma.log`: written to the card at once, with the debug log off too: a line when the exit guard is installed, and one the first time Luma's state word reads "none" while the game runs (title, process, seconds since the start).
+* `MHGULink.log`: `startup: a closed game is still in memory`, at every debug level; the line about the plugin loader's link (above).
+* The sleep trail (`MHGULink.sleep.log`): kept in `MHGULink.sleep.1.log` instead of deleted, written in batches, with a header (title, process, start time) and a count of the lines lost to a full queue. New entries for HOME, the return and the exit with Luma's state word, read from memory that bypasses the cache (the first reads came from the cache and could be stale), and the five lines of the exit guard.
 * `swap: our part answered N ms after ...`, with the deadline and the waits it cut; `swap: gate open` with the count of fake sessions answered; `gate: page ... SYSTEM` at every start, or why there are no hooks; the `hook swap:` line counts the sessions the plugin had to forget or replace.
 * With the debug log on, at the events only: `res`, `ref`, `threads`, `handles at EXIT`, `vm`.
-* 3DS Link: `3DSLink-heap.log` (the memory it took at start, and whether it had to wait), `3DSLink-census.log`.
+* MHGU-Link: `MHGULink-heap.log` (the memory it took at start, and whether it had to wait), `MHGULink-census.log`.
 
 </details>
 
@@ -251,7 +251,7 @@ Both open the Download Play service as soon as local multiplayer is chosen: *Lui
 * With the chat's keyboard open, HOME, the power button or the lid stopped the game (found on the PC, before any console).
 * The hook's page as an alias on a New 3DS: "Cannot map plugin memory" when the game was opened again, until a reboot (above).
 * The game left in memory after the chat (above).
-* 3DS Link stopping at start after a game was closed (the memory it takes at start, above).
+* MHGU-Link stopping at start after a game was closed (the memory it takes at start, above).
 
 </details>
 
@@ -389,7 +389,7 @@ The number is 1.1.0 and not 1.0.16 because the third number of a 3DS title stops
 
 ## 1.0.14 - 2026-11-01
 
-**3DS Link now updates itself: it tells you when a new version is out, installs it and starts again.**
+**MHGU-Link now updates itself: it tells you when a new version is out, installs it and starts again.**
 
 > Tried on one of the owner's consoles, with a test build of this code that called itself 1.0.1 and updated itself to the public 1.0.13: the whole way went well, from the question to the restart and the plugin brought up to date in the games. **Not tried on any Old 3DS or Old 2DS.** This is the first version that has the update, so **it has to be installed by hand, one last time**. The plugin's code is unchanged: the games behave as in 1.0.13. Requested in [issue 4](https://github.com/gionko/3DS-Link/issues/4).
 
@@ -407,9 +407,9 @@ The number is 1.1.0 and not 1.0.16 because the third number of a 3DS title stops
 ### How it behaves
 
 * **The question.** The bottom screen shows the new version and yours, the top screen what is new. `A Update` goes on. `B Not now` is remembered for that version: the start does not ask about it again, a newer version does, and *Settings → Check for updates* always does.
-* **The update.** The file is downloaded into memory and checked (it must be 3DS Link, at the version that was announced) before anything on the console changes. If anything fails you keep the version you have. Then 3DS Link starts again by itself; if it does not, open it from the HOME Menu.
-* **The plugin.** After the restart 3DS Link brings the plugin up to date in all your games by itself and says when it is done. Wait for that message before closing it.
-* **`3DSLink.3dsx`.** The file is replaced, and you open it again from the Homebrew Launcher.
+* **The update.** The file is downloaded into memory and checked (it must be MHGU-Link, at the version that was announced) before anything on the console changes. If anything fails you keep the version you have. Then MHGU-Link starts again by itself; if it does not, open it from the HOME Menu.
+* **The plugin.** After the restart MHGU-Link brings the plugin up to date in all your games by itself and says when it is done. Wait for that message before closing it.
+* **`MHGULink.3dsx`.** The file is replaced, and you open it again from the Homebrew Launcher.
 * **What is sent.** One ordinary HTTPS request to GitHub at every start, and nothing about your console. `Check at start` turns it off.
 
 ### Not fixed or not tried
@@ -439,7 +439,7 @@ The number is 1.1.0 and not 1.0.16 because the third number of a 3DS title stops
 
 **The size.** These libraries are in the app only: the CIA goes from 1.75 to 2.40 MB and the `.3dsx` from 2.43 to 3.40 MB. The Download Play child, which carries the CIA, goes from 3.10 to 3.76 MB.
 
-**The tests.** `AzaharLink/Tests/settings_test/update_test.cpp` for the decisions and the words, `AzaharLink/Tests/update_http_test.sh` for the requests: the same libcurl on a PC against a server of its own (redirects, a file cut short, a 404, a file too big, a stop, silences, certificates that are out of date, of another host or of another authority) and against GitHub, also with the clock in 2011 and in 2040.
+**The tests.** `MHGULink/Tests/settings_test/update_test.cpp` for the decisions and the words, `MHGULink/Tests/update_http_test.sh` for the requests: the same libcurl on a PC against a server of its own (redirects, a file cut short, a 404, a file too big, a stop, silences, certificates that are out of date, of another host or of another authority) and against GitHub, also with the clock in 2011 and in 2040.
 
 </details>
 
@@ -490,7 +490,7 @@ The debug log setting of these tests was not written down. Nothing in the code c
 
 * **New 3DS family:** about 44 MiB of the game's budget are still free: a normal allocation.
 * **Old 3DS family:** the game holds all of its 80 MiB, so the buffer comes from the SYSTEM region, like the plugin's own block on that console, through Luma's `svcControlMemoryUnsafe`. Such a block is charged to nobody, but when a process ends the kernel adds up its private blocks and gives the sum back to the budget, and if the sum is more than what was charged it gives back nothing: the next game would find no budget until a reboot. Freeing the block at the end would not be enough: after HOME on an Old 3DS the plugin is swapped out and, if the game is closed from there, Luma does not tell it. So the 128 KB are written on the process's own resource limit when the block is taken, after checking on the live object that its limits and its current value are where they are expected: if they are not, the buffer is not taken and the game runs without the room. The end then balances by itself, however the game ends.
-* **Trying the Old 3DS road on a New 3DS:** an empty file `sd:/3ds/3DSLink/soc-from-system`, read only for the titles in the list.
+* **Trying the Old 3DS road on a New 3DS:** an empty file `sd:/3ds/MHGULink/soc-from-system`, read only for the titles in the list.
 
 **Corrections.** This changelog and the README said that the game closes "when a multiplayer match starts": it closes at launch. A reply in [issue 3](https://github.com/gionko/3DS-Link/issues/3) said that the dump shows a fault on the address `0x100b`: that value is another register of the dump, and the faulting address is `0xC000`.
 
@@ -498,7 +498,7 @@ The debug log setting of these tests was not written down. Nothing in the code c
 
 ## 1.0.12 - 2026-11-01
 
-**Mario Tennis Open is played between consoles. A fix for HOME on the Old 3DS (not tried on one). A change so that LEGO Batman 2 also starts with 3DS Link switched off (not tried).**
+**Mario Tennis Open is played between consoles. A fix for HOME on the Old 3DS (not tried on one). A change so that LEGO Batman 2 also starts with MHGU-Link switched off (not tried).**
 
 > Tried on the owner's consoles: *Mario Tennis Open* (Europe copy, **two New Nintendo 2DS XL**, several modes and several matches, no problems: 9/10) and *SEGA 3D Classics Collection* (*Altered Beast*, 2 consoles, 10/10). **Not tried on any Old 3DS or Old 2DS**: the fix for HOME was written from Luma3DS's source and tested on a PC only. The change for *LEGO Batman 2* with the main switch off was not tried either. Scores and setups: [Tested games](README.md#tested-games).
 
@@ -525,11 +525,11 @@ The debug log setting of these tests was not written down. Nothing in the code c
 <details>
 <summary>Mario Tennis Open: why it needed the lobby, and the friend code seed</summary>
 
-**The lobby.** The game's local multiplayer scene starts the Download Play client at once (`Initialize`, `GetMyStatus` every 5 ms, `GetChannels`, a scan, a join) and, for the player who hosts, the Download Play server. 3DS Link replaces the wireless services, so the real service answered "wireless off" and the game showed its message about the Wi-Fi switch. The game is now one of the titles of `kDlpGames` that get the Download Play lobby inside the room (the one made for the Kirby games).
+**The lobby.** The game's local multiplayer scene starts the Download Play client at once (`Initialize`, `GetMyStatus` every 5 ms, `GetChannels`, a scan, a join) and, for the player who hosts, the Download Play server. MHGU-Link replaces the wireless services, so the real service answered "wireless off" and the game showed its message about the Wi-Fi switch. The game is now one of the titles of `kDlpGames` that get the Download Play lobby inside the room (the one made for the Kirby games).
 
 **What the first try showed.** With the lobby alone, the match was found and the match type could be chosen, but at the character selection nothing loaded on either console. Reading the game's memory with Luma's debugger showed both consoles inside the game's own synchronisation: the host waits until the number of players with a valid id, minus one, equals the number of "ready" messages it received. Its table of players held the guest with the right name and **id 0**. The game keeps the players of the lobby in a table and, when its own network starts, zeroes their ids and gives each one back by comparing the friend code seed of the lobby with the seed of the player's `nwm::UDS` node. The lobby used a seed made by the plugin (a hash of the console's MAC), while the game gives `nwm::UDS` the console's real seed (it reads it from config block `0x00090000`, 8 bytes, just before `Initialize`), so the comparison never matched.
 
-**What the plugin does now.** For this game only, it reads that config block at start and announces it as the lobby's seed. The table is `kDlpGames` in `AzaharLink/Sources/ctr/plugin.cpp`: the Europe copy `000400000007C800` was tried; the USA `000400000007C700`, Japan `0004000000064D00` and Taiwan `00040000000B9100` ids come from catalogues and were never seen on a console. The Kirby games, which work with the hash, are unchanged. With the debug log on, the line `dlp: the lobby's friend code seed is the console's own` tells that it happened (**it prints the console's friend code seed: do not post it**); `WARNING: cannot read the console's friend code seed` says the block could not be read.
+**What the plugin does now.** For this game only, it reads that config block at start and announces it as the lobby's seed. The table is `kDlpGames` in `MHGULink/Sources/ctr/plugin.cpp`: the Europe copy `000400000007C800` was tried; the USA `000400000007C700`, Japan `0004000000064D00` and Taiwan `00040000000B9100` ids come from catalogues and were never seen on a console. The Kirby games, which work with the hash, are unchanged. With the debug log on, the line `dlp: the lobby's friend code seed is the console's own` tells that it happened (**it prints the console's friend code seed: do not post it**); `WARNING: cannot read the console's friend code seed` says the block could not be read.
 
 </details>
 
@@ -547,14 +547,14 @@ The debug log setting of these tests was not written down. Nothing in the code c
 <details>
 <summary>LEGO Batman 2 with the main switch off, and the bound test</summary>
 
-With the main switch off, Luma still loads the plugin, the framework ran and stopped the game. The rewrite of the stub (see 1.0.11) now runs before the hooks whatever the switch; it reads the game's `.text` and writes one word. In the search, `stub + 8 > end` could overflow for a `bl` aimed at `0xFFFFFFFC` (never seen in a game); the test is now `stub > end - 8` and `AzaharLink/Tests/gsp_wrapper_test.cpp` tries six targets around the top of the address space.
+With the main switch off, Luma still loads the plugin, the framework ran and stopped the game. The rewrite of the stub (see 1.0.11) now runs before the hooks whatever the switch; it reads the game's `.text` and writes one word. In the search, `stub + 8 > end` could overflow for a `bl` aimed at `0xFFFFFFFC` (never seen in a game); the test is now `stub > end - 8` and `MHGULink/Tests/gsp_wrapper_test.cpp` tries six targets around the top of the address space.
 
 </details>
 
 <details>
 <summary>About the files of this release</summary>
 
-`3DSLink.cia` is the very file that was tried on the consoles (same bytes); `3DSLink.3dsx` was built in the same run, from the same plugin, and was not installed on its own. *SEGA 3D Classics Collection* was tried on an earlier build of 1.0.12, before the *Mario Tennis Open* change, which only touches that game's four title ids.
+`MHGULink.cia` is the very file that was tried on the consoles (same bytes); `MHGULink.3dsx` was built in the same run, from the same plugin, and was not installed on its own. *SEGA 3D Classics Collection* was tried on an earlier build of 1.0.12, before the *Mario Tennis Open* change, which only touches that game's four title ids.
 
 </details>
 
@@ -564,7 +564,7 @@ With the main switch off, Luma still loads the plugin, the framework ran and sto
 
 > Tried on **two New Nintendo 3DS consoles** connected through an Azahar room, with the plugin switched on: the game starts and plays. It was **not tried on an Old 3DS, nor with the USA copy**: the report of the same symptom ([issue 2](https://github.com/gionko/3DS-Link/issues/2)) comes from an Old 3DS with the USA copy, and it is not known whether it has the same cause. The logs of that test are still to be read.
 
-> The fix is part of the plugin's hooks, so it works **when 3DS Link is switched on** (main switch on). With the main switch off the plugin file stays in the game's folder and the framework still stops this game: to play it without 3DS Link, take the game off in *Enable Titles*. This is changed in 1.0.12 (not tried yet).
+> The fix is part of the plugin's hooks, so it works **when MHGU-Link is switched on** (main switch on). With the main switch off the plugin file stays in the game's folder and the framework still stops this game: to play it without MHGU-Link, take the game off in *Enable Titles*. This is changed in 1.0.12 (not tried yet).
 
 ### At a glance
 
@@ -578,7 +578,7 @@ With the main switch off, Luma still loads the plugin, the framework ran and sto
 |---|---|
 | Old 3DS: pressing HOME with the plugin enabled closes the game | reported by users, no Old 3DS in the test set; the cause is understood, the fix was not written yet (it is in 1.0.12, not tried on an Old 3DS): [issue 2](https://github.com/gionko/3DS-Link/issues/2) |
 | *Monster Hunter XX* closes when a multiplayer match starts (Old 3DS) | reported by users: [issue 3](https://github.com/gionko/3DS-Link/issues/3) |
-| *Mario Tennis Open*: after the online option the game says the Wi-Fi switch is off (Old 3DS) | reported by a user, not analysed at the time: [issue 2](https://github.com/gionko/3DS-Link/issues/2). Local play between two consoles works since 1.0.12 (Europe copy, two New 2DS XL); whether this report was the same message is not confirmed (the "online option" may also be the game's internet mode, which 3DS Link does not carry) |
+| *Mario Tennis Open*: after the online option the game says the Wi-Fi switch is off (Old 3DS) | reported by a user, not analysed at the time: [issue 2](https://github.com/gionko/3DS-Link/issues/2). Local play between two consoles works since 1.0.12 (Europe copy, two New 2DS XL); whether this report was the same message is not confirmed (the "online option" may also be the game's internet mode, which MHGU-Link does not carry) |
 | *Pac-Man & Galaga Dimensions*, *Ridge Racer 3D*, *Ocarina of Time 3D* close at launch (`0xE0A01839`) | on one console (a New 3DS XL): [Known limits](README.md#known-limits) |
 | *Balloon Fight* (Virtual Console) closes at startup | the plugin framework aborts in Virtual Console games: a known limit |
 
@@ -589,7 +589,7 @@ With the main switch off, Luma still loads the plugin, the framework ran and sto
 
 **Why.** The plugin framework (CTRPluginFramework) hooks the game's GSP function `GSPGPU_RegisterInterruptRelayQueue`, which it finds in the game's code by instruction pattern. If it does not find it, it calls `abort()` before the game starts: a "Fatal plugin error" screen, then a Luma exception dump (no log is written, because the plugin's log opens later). In LEGO Batman 2 the function is there and equals the pattern except for one word: its `svc 0x32` is not inline but behind a `bl` to a stub of the game, which is exactly `svc 0x32 ; bx lr`.
 
-**What the plugin does.** At start, before the framework searches, the plugin looks in the game's code for that function with a `bl` to such a stub (the other 20 words equal to the pattern, the condition "always", the target inside the game's code) and writes the `svc 0x32` in place of the `bl`. For the CPU the two are the same (the function leaves with `pop {..., pc}`, so the `lr` that `bl` changes is not used, and `svc` does not touch the flags). The framework then finds a function it knows and hooks it as in any other game. The code is `AzaharLink/Includes/azl/gsp_wrapper.hpp` and `InstallSvcHooks` in `AzaharLink/Sources/ctr/hook.cpp`; the test is `AzaharLink/Tests/gsp_wrapper_test.cpp`.
+**What the plugin does.** At start, before the framework searches, the plugin looks in the game's code for that function with a `bl` to such a stub (the other 20 words equal to the pattern, the condition "always", the target inside the game's code) and writes the `svc 0x32` in place of the `bl`. For the CPU the two are the same (the function leaves with `pop {..., pc}`, so the `lr` that `bl` changes is not used, and `svc` does not touch the flags). The framework then finds a function it knows and hooks it as in any other game. The code is `MHGULink/Includes/azl/gsp_wrapper.hpp` and `InstallSvcHooks` in `MHGULink/Sources/ctr/hook.cpp`; the test is `MHGULink/Tests/gsp_wrapper_test.cpp`.
 
 **Other games.** The rewrite only happens when the other 20 words equal the pattern and the 12th is a `bl` to exactly `svc 0x32 ; bx lr`. It was looked for in the code of *Final Fantasy Explorers*, *Kirby Battle Royale*, *Kirby: Planet Robobot* and *Kirby: Triple Deluxe* and found nothing there, so those games are not touched. With the debug log on, the log line `hook: the GSP wrapper at 0x... calls its svc through a stub` tells that it happened.
 
@@ -598,7 +598,7 @@ With the main switch off, Luma still loads the plugin, the framework ran and sto
 <details>
 <summary>About the files of this release</summary>
 
-`3DSLink.cia` is the very file that was tried on the consoles (same bytes); `3DSLink.3dsx` was built in the same run, from the same plugin, and was not installed on its own.
+`MHGULink.cia` is the very file that was tried on the consoles (same bytes); `MHGULink.3dsx` was built in the same run, from the same plugin, and was not installed on its own.
 
 </details>
 
@@ -656,11 +656,11 @@ The first release after 1.0.4.
 
 | Part | Item | Since |
 |---|---|---|
-| Plugin | A second notification after joining the room: `AzaharLink <version> (built <stamp>)`, at every start, with the debug log off too | 1.0.8 |
-| Plugin | 25 s after the start it compares its copy with the one in `/3ds/3DSLink/` (it reads up to 2 MB from the card, debug log off too). If that one is a newer version: "3DS Link has a newer plugin. Open 3DS Link to update your games." | 1.0.8 |
-| Plugin | The same comparison, same version but other bytes: a warning that this game's plugin is not the one in 3DS Link | 1.0.8 |
+| Plugin | A second notification after joining the room: `MHGULink <version> (built <stamp>)`, at every start, with the debug log off too | 1.0.8 |
+| Plugin | 25 s after the start it compares its copy with the one in `/3ds/MHGULink/` (it reads up to 2 MB from the card, debug log off too). If that one is a newer version: "MHGU-Link has a newer plugin. Open MHGU-Link to update your games." | 1.0.8 |
+| Plugin | The same comparison, same version but other bytes: a warning that this game's plugin is not the one in MHGU-Link | 1.0.8 |
 | App | Checks the plugin copies in the games' folders as soon as it starts (without waiting for the title scan) and recognises the plugin by its content (size and hash) instead of size and date | 1.0.6 |
-| App | Says "Updating the plugin in your games: N of M folders done. Please wait." then "You can close 3DS Link."; START during the pass asks "Leave anyway?" (*Leave* leaves the games not yet reached with the old plugin) | 1.0.8 |
+| App | Says "Updating the plugin in your games: N of M folders done. Please wait." then "You can close MHGU-Link."; START during the pass asks "Leave anyway?" (*Leave* leaves the games not yet reached with the old plugin) | 1.0.8 |
 
 ### Debug log
 
@@ -670,7 +670,7 @@ The first release after 1.0.4.
 | New line `dlp:` (which Download Play service the game uses) | 1.0.6 |
 | New lines `dlpc:` (every Download Play command) | 1.0.10 |
 | New line `hid:` (whether the plugin keeps `ir:rst` open), ENet counters, and the build time in the header is now the real one | 1.0.5 |
-| `probe:` lines: 25 s after the start the plugin asks AM for the installed 3DS Link version and tries to read its icon (**never tried on a console**) | 1.0.8 |
+| `probe:` lines: 25 s after the start the plugin asks AM for the installed MHGU-Link version and tries to read its icon (**never tried on a console**) | 1.0.8 |
 
 ### Not fixed
 
@@ -691,7 +691,7 @@ The first release after 1.0.4.
 
 **Which titles.** Only the titles in the table `kDlpGames`: Triple Deluxe `000400000010C000`, Planet Robobot `0004000000183600` (`000400000010BF00` comes from a catalogue and has never been seen).
 
-**Where is the code.** In `AzaharLink/Includes/azl/dlp_*.hpp` and `AzaharLink/Sources/azl/dlp_*.cpp`. The design notes are the author's working notes and are not in this repository.
+**Where is the code.** In `MHGULink/Includes/azl/dlp_*.hpp` and `MHGULink/Sources/azl/dlp_*.cpp`. The design notes are the author's working notes and are not in this repository.
 
 </details>
 
@@ -709,7 +709,7 @@ The first release after 1.0.4.
 <details>
 <summary>About the files of this release</summary>
 
-`3DSLink.cia` and `3DSLink.3dsx` are built from this tree. The plugin inside them is the very file that was tried on the consoles (same bytes); the app and the CIA were built again from the same sources, so they are not byte for byte the ones that were tried: the `.3dsx` differs from the tried one in 570 of its 2,423,468 bytes (random-looking bytes, which the CIA tool draws at each run for tickets and signatures, and a build date), and the `.cia`, whose contents are compressed and signed, in about 30% of its bytes (same size).
+`MHGULink.cia` and `MHGULink.3dsx` are built from this tree. The plugin inside them is the very file that was tried on the consoles (same bytes); the app and the CIA were built again from the same sources, so they are not byte for byte the ones that were tried: the `.3dsx` differs from the tried one in 570 of its 2,423,468 bytes (random-looking bytes, which the CIA tool draws at each run for tickets and signatures, and a build date), and the `.cia`, whose contents are compressed and signed, in about 30% of its bytes (same size).
 
 </details>
 

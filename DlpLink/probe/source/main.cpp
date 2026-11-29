@@ -1,8 +1,8 @@
-// ChildProbe: THROWAWAY feasibility probe for the 3DS Link installer child (see DlpLink/docs/research/05-figlio-installatore.md).
+// ChildProbe: THROWAWAY feasibility probe for the MHGU-Link installer child (see DlpLink/docs/research/05-figlio-installatore.md).
 // It is NOT the child. It answers, in an emulator or on a console, five questions:
 //   1. does romfsInit() work in this (DLP-child-shaped, fixed-key-encrypted) title, and does a 2 MiB RomFS file read back byte-exact?
 //   2. can this process open "am:net" and install a CIA that is embedded in its own RomFS (AM_StartCiaInstall(SD) ... AM_FinishCiaInstall)?
-//   3. does citro2d + the system font work from such a title (the 3DS Link look)?
+//   3. does citro2d + the system font work from such a title (the MHGU-Link look)?
 //   4. does the worker-thread + UI-thread split keep the UI alive while AM's first (long) write runs?
 //   5. what happens on exit (return from main)?
 // Everything it learns goes to sdmc:/3ds/ChildProbe/probe_log.txt.
@@ -145,7 +145,7 @@ void probe_system(u64 tid) {
 }
 
 // Il figlio riesce a leggere dalla NAND il PROPRIO contenuto installato (NCCH cifrato a chiave zero, byte identici a quelli consegnati)?
-// Se si', una console che ha ricevuto 3DS Link puo' ridistribuirlo senza ricomporre niente: copia il proprio .app e ci mette intorno la CIA.
+// Se si', una console che ha ricevuto MHGU-Link puo' ridistribuirlo senza ricomporre niente: copia il proprio .app e ci mette intorno la CIA.
 void list_dir(FS_Archive a, const char* path, int maxn) {
     Handle d = 0;
     Result r = FSUSER_OpenDirectory(&d, a, fsMakePath(PATH_ASCII, path));
@@ -274,7 +274,7 @@ void worker(void*) {
     r = AM_GetTitleInfo(MEDIATYPE_SD, 1, &tid, &after);
     L("after install: AM_GetTitleInfo -> 0x%08lX version %u size %llu", (unsigned long)r, after.version, (unsigned long long)after.size);
 
-    // the "plugin": copy payload.bin to the SD through a temp file + rename, as the child would do with AzaharLink.3gx
+    // the "plugin": copy payload.bin to the SD through a temp file + rename, as the child would do with MHGULink.3gx
     g_job.stage = ST_PLUGIN;
     FILE* in = fopen("romfs:/payload.bin", "rb");
     FILE* out = fopen("sdmc:/3ds/ChildProbe/plugin_stand_in.bin.tmp", "wb");
@@ -284,7 +284,7 @@ void worker(void*) {
     if (out) fclose(out);
     if (ok) { remove("sdmc:/3ds/ChildProbe/plugin_stand_in.bin"); ok = rename("sdmc:/3ds/ChildProbe/plugin_stand_in.bin.tmp", "sdmc:/3ds/ChildProbe/plugin_stand_in.bin") == 0; }
     L("plugin copy via temp+rename: %s (errno %d)", ok ? "OK" : "FAILED", errno);
-    {   // il figlio vero salvera' anche il CIA di 3DS Link su SD (per poterlo ridistribuire): tempo e riuscita
+    {   // il figlio vero salvera' anche il CIA di MHGU-Link su SD (per poterlo ridistribuire): tempo e riuscita
         FILE* i2 = fopen("romfs:/inner.cia", "rb");
         FILE* o2 = fopen("sdmc:/3ds/ChildProbe/inner_copy.cia", "wb");
         u64 tot = 0; const u64 c0 = osGetTime(); bool ok2 = i2 && o2;
@@ -307,7 +307,7 @@ void draw() {
     const int pct = phase == PH_DONE ? 100 : (int)(frac * 100.0f);
 
     gfx::BeginTop();
-    DrawTitleBar(gfx::kTopW, "3DS Link", "Installer", false);
+    DrawTitleBar(gfx::kTopW, "MHGU-Link", "Installer", false);
     const u32 stripe = phase == PH_ERR ? col::kOff : (phase == PH_DONE ? col::kOn : col::kAccent);
     DrawCard(10, 32, 380, 126, stripe);
     DrawDotText(24, 50, col::kOn, col::kText, "Download complete", 0.5f, 340);
@@ -316,7 +316,7 @@ void draw() {
     } else if (phase == PH_DONE) {
         DrawDotText(24, 74, col::kOn, col::kText, "Installation complete", 0.5f, 340);
     } else {
-        DrawDotText(24, 74, col::kWarn, col::kText, "Installing 3DS Link...", 0.5f, 340);
+        DrawDotText(24, 74, col::kWarn, col::kText, "Installing MHGU-Link...", 0.5f, 340);
     }
     DrawProgressBar(24, 92, 300, 14, phase == PH_DONE ? 1.0f : frac);
     gfx::DrawText(376, 99, 0.62f, col::kText, Fmt("%d%%", pct), gfx::Align::Right);
@@ -327,7 +327,7 @@ void draw() {
         for (int i = 0; i < 4; ++i) gfx::FillCircle(340.0f + 10.0f * i, 124, 3.0f, i == step ? col::kAccent : col::kTrack);
         gfx::DrawText(24, 142, 0.38f, col::kDim, "Do not turn the console off.");
     } else if (phase == PH_DONE) {
-        gfx::DrawText(24, 124, 0.42f, col::kOn, "3DS Link is ready on the HOME menu.");
+        gfx::DrawText(24, 124, 0.42f, col::kOn, "MHGU-Link is ready on the HOME menu.");
     } else {
         gfx::DrawText(24, 124, 0.42f, col::kOff, g_job.msg);
         gfx::DrawText(24, 142, 0.4f, col::kText, Fmt("Error code 0x%08lX", (unsigned long)g_job.rc));
@@ -340,8 +340,8 @@ void draw() {
 
     gfx::BeginBottom();
     DrawTitleBar(gfx::kBottomW, "Installation", "", running);
-    const char* body = running ? "3DS Link is being installed on this console. HOME and sleep are off until it is done."
-                       : phase == PH_DONE ? "Done. Press any button: the console goes back to the HOME menu, where the new 3DS Link is waiting."
+    const char* body = running ? "MHGU-Link is being installed on this console. HOME and sleep are off until it is done."
+                       : phase == PH_DONE ? "Done. Press any button: the console goes back to the HOME menu, where the new MHGU-Link is waiting."
                                           : "Something went wrong. Nothing was changed on the console except what is written above. Press any button to leave.";
     gfx::DrawWrapped(16, 40, 288, 0.46f, col::kText, body, 6);
     DrawFooterBackground();

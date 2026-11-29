@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""check_chain.py -- i controlli della catena di build che esistono perche' 3DS Link e' UN CIA solo: l'app porta il MODELLO del figlio (il figlio senza il suo RomFS), il PLUGIN
-(AzaharLink.3gx: lo mette l'app sulla SD, e il figlio Download Play si compone da lui) e la guida "Come ottenere boot9.bin"; il figlio Download Play porta la guida; il figlio vero
+"""check_chain.py -- i controlli della catena di build che esistono perche' MHGU-Link e' UN CIA solo: l'app porta il MODELLO del figlio (il figlio senza il suo RomFS), il PLUGIN
+(MHGULink.3gx: lo mette l'app sulla SD, e il figlio Download Play si compone da lui) e la guida "Come ottenere boot9.bin"; il figlio Download Play porta la guida; il figlio vero
 (quello di makerom) non si distribuisce piu', e' il riferimento dei test.
 
   check_chain.py model MODELLO.bin --version16 N [--emu]
@@ -14,8 +14,8 @@
         ogni FILE (il modello, le immagini .t3x della guida) si ritrova, byte per byte, in ogni DOVE: un ELF o un .3dsx (cercato cosi' com'e'), oppure un CIA o un modello
         (il codice dell'ExeFS: decifrato a chiave zero se serve e decompresso, e' quello che la console esegue). Esce con 1 se uno manca.
   check_chain.py plugin PLUGIN.3gx --version X.Y.Z --copy DATA.3gx --in DOVE...
-        il plugin e' UNA risorsa dell'app (3DS Link e' un pacchetto solo: l'app porta AzaharLink.3gx e lo mette lei sulla SD). PLUGIN e' quello costruito da questo giro
-        (AzaharLink/AzaharLink.3gx): e' un .3gx e la sua intestazione dice la versione X.Y.Z (quella di AzaharLink/VERSION); COPY (ConfigApp/data/AzaharLink.3gx, la risorsa con cui
+        il plugin e' UNA risorsa dell'app (MHGU-Link e' un pacchetto solo: l'app porta MHGULink.3gx e lo mette lei sulla SD). PLUGIN e' quello costruito da questo giro
+        (MHGULink/MHGULink.3gx): e' un .3gx e la sua intestazione dice la versione X.Y.Z (quella di MHGULink/VERSION); COPY (ConfigApp/data/MHGULink.3gx, la risorsa con cui
         l'app e' collegata) e' IDENTICA (dimensione e SHA-256); e ogni DOVE (ELF, .3dsx, CIA: come per `carries`) ne porta tutti i byte, con dimensione e SHA-256 nel verdetto.
 
 Solo libreria standard (+ `openssl` per AES-CTR, come verify_cia.py). Dentro Docker devkitarm o con Python di Windows.
@@ -79,7 +79,7 @@ def cmd_model(a):
         say(False, f"{a.model} is not a model the composer takes: {e}")
         return
     say(True, f"{a.model} passes the rules of the composer ({info['size']} bytes, {'emulator' if info['emu'] else 'real'} variant, sha256 {sha(data)[:16]})")
-    say(info["version"] == a.version16, f"its TMD version is {info['version']} ({info['version'] >> 10}.{(info['version'] >> 4) & 63}.{info['version'] & 15}); the version of 3DS Link is {a.version16}")
+    say(info["version"] == a.version16, f"its TMD version is {info['version']} ({info['version'] >> 10}.{(info['version'] >> 4) & 63}.{info['version'] & 15}); the version of MHGU-Link is {a.version16}")
     say(info["emu"] == a.emu, f"it is the {'emulator' if info['emu'] else 'real'} variant, as wanted")
     say(info["tid"] >> 32 == 0x00040001, f"Title ID {info['tid']:016X}: a Download Play child")
 
@@ -232,7 +232,7 @@ def cmd_plugin(a):
     build = open(a.plugin, "rb").read()
     found = plugin_version_of(build)
     say(found is not None, f"{a.plugin} is a .3gx ({len(build)} bytes, sha256 {sha(build)})")
-    say(found == a.version, f"its header says version {found}; the version of 3DS Link is {a.version}")
+    say(found == a.version, f"its header says version {found}; the version of MHGU-Link is {a.version}")
     copy = open(a.copy, "rb").read()
     same = copy == build
     say(same, f"{a.copy} is the plugin of this build, the resource the app is linked with ({len(copy)} bytes, sha256 {sha(copy)[:16]})" if same else

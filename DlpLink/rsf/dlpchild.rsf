@@ -1,4 +1,4 @@
-# RSF del figlio Download Play di 3DS Link (installer). Variabili passate da make_dlp_child.sh con -D.
+# RSF del figlio Download Play di MHGU-Link (installer). Variabili passate da make_dlp_child.sh con -D.
 # Con "-desc dlpchild:1" makerom IGNORA tutta la sezione AccessControlInfo e la lista Dependency (provato:
 # exheader identico cambiando priorita', SystemMode, servizi, FileSystemAccess): vengono dal template ufficiale
 # dei figli DLP. Qui contano solo identita', Option, StackSize/SaveDataSize/RemasterVersion e il RomFS.

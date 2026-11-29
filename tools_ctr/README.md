@@ -13,6 +13,6 @@ bash tools_ctr/build_tools.sh        # clones Project_CTR at the commit below an
 
 Commit used: `d52c2b0e788c2d085763d7c5dcc4b2edd9ffb7d8` (makerom v0.19.0). Any makerom 0.19.x and a recent ctrtool placed in this folder as `makerom` and `ctrtool` also work; `DlpLink/tools/verify_cia.py` checks every CIA that comes out.
 
-makerom is MIT-licensed; the folder of ctrtool in Project_CTR states no license, which is why the binaries are not redistributed here. Neither tool's code is in 3DS Link (see `AzaharLink/CREDITS.md`).
+makerom is MIT-licensed; the folder of ctrtool in Project_CTR states no license, which is why the binaries are not redistributed here. Neither tool's code is in MHGU-Link (see `MHGULink/CREDITS.md`).
 
 `LEGGIMI.txt` (Italian) is the note of the maintainer about the binaries he used.

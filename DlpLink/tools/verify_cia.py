@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""verify_cia.py -- verificatore INDIPENDENTE di CIA (figlio DLP e CIA di 3DS Link).
+"""verify_cia.py -- verificatore INDIPENDENTE di CIA (figlio DLP e CIA di MHGU-Link).
 
 Non importa nulla da finalize_child.py: rilegge tutto dai byte. Solo libreria standard + AES-128-CTR (modulo
 `cryptography`, oppure `Crypto` di pycryptodome, oppure il comando `openssl`). Esce con codice 1 se un controllo fallisce.
 
 Uso:
-  verify_cia.py FILE.cia --kind child [--tid 000400010F83D100] [--version 1024] [--romfs-dir DIR] [--max-cia 33554432]
+  verify_cia.py FILE.cia --kind child [--tid 000400010F83D200] [--version 1024] [--romfs-dir DIR] [--max-cia 33554432]
                          [--expect-strings NAME DESC AUTHOR] [--elf child.elf]
-  verify_cia.py FILE.cia --kind app   [--tid 000400000F83D100] [--version 1024] [--elf 3DSLink.elf]
+  verify_cia.py FILE.cia --kind app   [--tid 000400000F83D200] [--version 1024] [--elf MHGULink.elf]
   verify_cia.py FILE.cia --kind child --emu     la variante per Azahar (NoCrypto, senza Access Descriptor di Nintendo): niente controlli di
                                                 cifratura / AD, il resto uguale
 

@@ -6,7 +6,7 @@ check_chain.py di giudicarle: tre guasti che DEVE rifiutare (un byte dell'instal
 (un byte della chiave del biglietto, che makerom tira a sorte a ogni esecuzione: e' proprio il caso di due figli veri dello stesso installatore). Esce con 1 se uno di questi
 cinque verdetti e' sbagliato.
 
-Lo stesso per il plugin che l'app porta come risorsa (`check_chain.py plugin`): col plugin vero della costruzione (AzaharLink/AzaharLink.3gx) e un finto "ELF" che lo contiene deve
+Lo stesso per il plugin che l'app porta come risorsa (`check_chain.py plugin`): col plugin vero della costruzione (MHGULink/MHGULink.3gx) e un finto "ELF" che lo contiene deve
 ACCETTARE, e deve RIFIUTARE un'altra versione, una copia di data/ che differisce di UN byte, un'app che porta il plugin con un byte diverso (costruita con quello di prima), un'app che lo
 porta tagliato e un file che non e' un .3gx.
 """
@@ -24,8 +24,8 @@ sys.path.insert(0, TOOLS)
 import make_model as mm  # noqa: E402
 
 CHK = os.path.join(TOOLS, "check_chain.py")
-PLUGIN = os.path.join(HERE, "..", "..", "AzaharLink", "AzaharLink.3gx")
-VERSION_FILE = os.path.join(HERE, "..", "..", "AzaharLink", "VERSION")
+PLUGIN = os.path.join(HERE, "..", "..", "MHGULink", "MHGULink.3gx")
+VERSION_FILE = os.path.join(HERE, "..", "..", "MHGULink", "VERSION")
 failed = 0
 
 
@@ -52,7 +52,7 @@ def rechecksum(m):
 def plugin_checks(tmp):
     """The negative test of the plugin check: a made-up app that carries the real plugin of the build, and the five ways it can be wrong."""
     if not os.path.exists(PLUGIN) or not os.path.exists(VERSION_FILE):
-        print("     (no AzaharLink.3gx in the tree: the check of the plugin is not tried)")
+        print("     (no MHGULink.3gx in the tree: the check of the plugin is not tried)")
         return
     plugin = open(PLUGIN, "rb").read()
     version = open(VERSION_FILE).read().strip()

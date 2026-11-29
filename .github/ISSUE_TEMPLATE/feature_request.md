@@ -5,6 +5,6 @@ title: ''
 labels: enhancement
 ---
 
-**What would you like 3DS Link to do?**
+**What would you like MHGU-Link to do?**
 
 **Why (which game or situation)?**

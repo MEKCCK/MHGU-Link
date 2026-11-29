@@ -1,4 +1,4 @@
-// What the 3DS Link Installer's own reading code (DlpLink/child/source/installer_logic.hpp, the very file) makes of a composed child: the child as a CIA, the
+// What the MHGU-Link Installer's own reading code (DlpLink/child/source/installer_logic.hpp, the very file) makes of a composed child: the child as a CIA, the
 // app's CIA that is in its RomFS, the manifest, the plugin. dlpc_test.c extracts those from the RomFS with its own reader and hands them here.
 #include <cstdio>
 #include <cstring>

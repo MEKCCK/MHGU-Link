@@ -1,4 +1,4 @@
-// dlpc_compose.c -- the composer of the Download Play child (AzaharLink/ConfigApp/dlpc/dlpc.c) run from the command line, on a PC, the way the app runs it on the console:
+// dlpc_compose.c -- the composer of the Download Play child (MHGULink/ConfigApp/dlpc/dlpc.c) run from the command line, on a PC, the way the app runs it on the console:
 // the model (the resource the app carries), the app's CIA and the plugin go in, the finished child.cia comes out. DlpLink/tests/ship_check.sh uses it to prove that the model
 // that SHIPS (the one in the app, made by make_child_model.sh WITHOUT the app) composes a child that verify_cia.py accepts, and that the model is what the child is without its RomFS
 // whatever app is put in it.
@@ -51,7 +51,7 @@ int main(int argc, char** argv) {
         return 2;
     }
     int emu = 0;
-    uint64_t tid = 0x000400000F83D100ull;
+    uint64_t tid = 0x000400000F83D200ull;
     for (int i = 6; i < argc; ++i) {
         if (!strcmp(argv[i], "--emu")) {
             emu = 1;

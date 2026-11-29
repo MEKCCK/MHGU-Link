@@ -12,4 +12,4 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Policy check
-        run: bash AzaharLink/Tests/policy_check.sh
+        run: bash MHGULink/Tests/policy_check.sh

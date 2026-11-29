@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""version.py -- schema di versione unico per la CIA di 3DS Link e per il figlio DLP.
-  show                    stampa MAJOR.MINOR.MICRO letto da AzaharLink/VERSION (l'UNICO numero di 3DS Link: app, plugin, CIA, figlio, documenti)
+"""version.py -- schema di versione unico per la CIA di MHGU-Link e per il figlio DLP.
+  show                    stampa MAJOR.MINOR.MICRO letto da MHGULink/VERSION (l'UNICO numero di MHGU-Link: app, plugin, CIA, figlio, documenti)
   u16                     versione TMD u16 = (major<<10)|(minor<<4)|micro   (major 0-63, minor 0-63, micro 0-15)
-  bump micro|minor|major  incrementa la versione e la scrive in TUTTI i punti (AzaharLink/Tests/set_version.py: VERSION, plugin, app, plgInfo, documenti)
+  bump micro|minor|major  incrementa la versione e la scrive in TUTTI i punti (MHGULink/Tests/set_version.py: VERSION, plugin, app, plgInfo, documenti)
   patch FILE.cia          scrive la versione di VERSION in TMD e ticket (makerom -ver perde il campo "minor")
   guard APP.cia MODEL.bin PLUGIN.3gx TSV [--check-only]
-                          il registro di cio' che e' stato CONSEGNATO. 3DS Link e' un CIA solo: il figlio Download Play non e' piu' un file che si consegna, lo
+                          il registro di cio' che e' stato CONSEGNATO. MHGU-Link e' un CIA solo: il figlio Download Play non e' piu' un file che si consegna, lo
                           fa l'app sulla console da tre cose (il CIA dell'app, il plugin e il modello del figlio che l'app porta), e un client Download Play di
                           sistema puo' aver tenuto un figlio con quel Title ID e quella versione (README DlpTest voce 14: stessa versione e contenuto diverso =
                           il client rilancia la copia VECCHIA). Quindi quello che una versione significa e' proprio quei tre file: il guard prende lo SHA-256 di
@@ -17,8 +17,8 @@
 import datetime, hashlib, os, struct, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-VF = os.environ.get("VERSION_FILE", os.path.join(HERE, "..", "..", "AzaharLink", "VERSION"))
-SET_VERSION = os.path.join(HERE, "..", "..", "AzaharLink", "Tests", "set_version.py")
+VF = os.environ.get("VERSION_FILE", os.path.join(HERE, "..", "..", "MHGULink", "VERSION"))
+SET_VERSION = os.path.join(HERE, "..", "..", "MHGULink", "Tests", "set_version.py")
 
 
 def read():

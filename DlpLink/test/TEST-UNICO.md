@@ -1,4 +1,4 @@
-# TEST UNICO — Download Play per 3DS Link (una sessione, tutte le risposte)
+# TEST UNICO — Download Play per MHGU-Link (una sessione, tutte le risposte)
 
 I test costano: questo è costruito per rispondere a **tutto ciò che a tavolino non si può sapere**, in una sola serata, con una sola build
 dell'host (`DlpRawHost-MENU27.3dsx`, con un menu di **preset** incorporato: **niente cambi di file sulla SD tra un giro e l'altro**) e una sola sonda
@@ -8,13 +8,13 @@ dell'host (`DlpRawHost-MENU27.3dsx`, con un menu di **preset** incorporato: **ni
 
 | # | Domanda | Giro | Decide |
 |---|---|---|---|
-| Q1 | Il client di sistema accetta una rete con identità Download Play **ma con 8 nodi e 77 byte di appdata** (cioè la stanza di 3DS Link mascherata)? | 2 | **rete unica sì/no** (stanza e Download Play insieme, senza finestre) |
+| Q1 | Il client di sistema accetta una rete con identità Download Play **ma con 8 nodi e 77 byte di appdata** (cioè la stanza di MHGU-Link mascherata)? | 2 | **rete unica sì/no** (stanza e Download Play insieme, senza finestre) |
 | Q2 | Le console **vecchie** (11.13 / 11.15, Luma 10.x) scaricano e avviano il figlio con il beacon **pulito** (senza i byte di Zelda)? | 3 | se il bootstrap vale "su qualunque console Luma" |
-| Q3 | Un nodo che si comporta come un ricevente 3DS Link trova la rete dal magic nell'appdata (`TSH1`), entra come nodo normale, scambia frame, **mentre** un client di sistema scarica? | 4 | classificazione dei nodi; riceventi 3DS Link e Download Play sulla stessa rete |
+| Q3 | Un nodo che si comporta come un ricevente MHGU-Link trova la rete dal magic nell'appdata (`TSH1`), entra come nodo normale, scambia frame, **mentre** un client di sistema scarica? | 4 | classificazione dei nodi; riceventi MHGU-Link e Download Play sulla stessa rete |
 | Q4 | Il carico del carosello (frame sul canale 3, 200 e 1500 al secondo (1500 = circa 2 MiB/s, il carosello vero)) rallenta o rompe il download del client di sistema? Quanto? | 4 / 4b | se serve dare priorità, o se si può tenere acceso tutto |
-| Q5 | Frame estranei sul **canale dati 1** (quello che oggi usa 3DS Link) fanno ignorare l'host al client di sistema? | 4c | se 3DS Link deve spostarsi su un canale ≥ 3 |
+| Q5 | Frame estranei sul **canale dati 1** (quello che oggi usa MHGU-Link) fanno ignorare l'host al client di sistema? | 4c | se MHGU-Link deve spostarsi su un canale ≥ 3 |
 | Q6 | Due o tre client di sistema insieme: cosa succede (beacon durante la distribuzione, ingresso in ritardo)? | 5 | se serve una coda o basta il comportamento attuale |
-| Q7 | Dal figlio DLP: `romfsInit`, lettura del RomFS cifrato a chiave zero, `am:net` + installazione di un CIA, citro2d e font, tempi, console/Luma/NAND, `plg:ldr` raggiungibile, **lettura del proprio .app dalla NAND**, scrittura di 2,6 MB su SD | 1 (e ogni consegna) | il figlio vero (installatore) e come una console con 3DS Link ricevuto da DLP può **ridistribuirlo senza ricomporre niente** |
+| Q7 | Dal figlio DLP: `romfsInit`, lettura del RomFS cifrato a chiave zero, `am:net` + installazione di un CIA, citro2d e font, tempi, console/Luma/NAND, `plg:ldr` raggiungibile, **lettura del proprio .app dalla NAND**, scrittura di 2,6 MB su SD | 1 (e ogni consegna) | il figlio vero (installatore) e come una console con MHGU-Link ricevuto da DLP può **ridistribuirlo senza ricomporre niente** |
 | Q8 | HOME: il pacchetto regalo compare dopo che un'app installa un CIA? HOME premuto durante l'installazione viene ignorato? | 1 | schermata finale del figlio |
 | Q9 | Quanto tempo passa tra «stanza ricreata» e «titolo di nuovo in lista» sul client? (piano di ripiego con finestre) | 2 | parametri dell'alternanza |
 | Q10 | Il figlio temporaneo resta dopo un riavvio? un secondo figlio lo sostituisce? | 6 | pulizia e regola di versione |
@@ -43,7 +43,7 @@ essere finito**.
 Serve a leggere le misure del figlio con il beacon provato. **Foto** (7): lista con il titolo, conferma, barra di scarico, schermata del sistema dopo lo scarico,
 schermata della sonda a metà, schermata della sonda finita, **HOME dopo l'uscita** (c'è un'icona nuova? lampeggia? il pacchetto regalo?).
 **Una volta, durante l'installazione, premere HOME** e annotare se viene ignorato.
-**Dopo l'uscita**: dalla HOME si puo' aprire il pacchetto regalo e lanciare l'app installata (e' il vecchio «DlpTest Host», fa da finto 3DS Link), ma **non premere R** in quell'app: chiama il `dlp:SRVR` di sistema e manda in panico il kernel (visto 4 volte, schermata rossa di Luma con processo `dlp`; non e' un guasto nostro e non danneggia niente, ma spegne la console).
+**Dopo l'uscita**: dalla HOME si puo' aprire il pacchetto regalo e lanciare l'app installata (e' il vecchio «DlpTest Host», fa da finto MHGU-Link), ma **non premere R** in quell'app: chiama il `dlp:SRVR` di sistema e manda in panico il kernel (visto 4 volte, schermata rossa di Luma con processo `dlp`; non e' un guasto nostro e non danneggia niente, ma spegne la console).
 Esito atteso: sonda verde, `probe_log.txt` pieno. Nessuna decisione dipende dall'esito del beacon qui: è il riferimento (tempo di contenuto di H).
 
 ### GIRO 2 — RETE UNICA, console recente (≈ 4 min) · host: preset 1 · client: N
@@ -70,7 +70,7 @@ Su P annotare cosa dicono le righe `rx ... tx ...` mentre N scarica. A fine, **S
 Come sopra. Dice se un carosello pieno strozza il Download Play e di quanto (tempo di contenuto, righe `noise: sent .. refused ..`).
 
 ### GIRO 4c — FRAME ESTRANEI SUL CANALE 1 · host: preset 3 · peer: preset 7 · client: N (≈ 4 min, solo se il 4 passa)
-P manda 50 frame/s sul canale 1 (lo stesso del beacon). Se N perde l'host, non scarica o scarica molto peggio → 3DS Link dovrà spostarsi su un canale ≥ 3.
+P manda 50 frame/s sul canale 1 (lo stesso del beacon). Se N perde l'host, non scarica o scarica molto peggio → MHGU-Link dovrà spostarsi su un canale ≥ 3.
 
 ### GIRO 5 — PIÙ CLIENT INSIEME (≈ 5 min) · host: preset 5 · client: N, O1, O2 (quanti ce ne sono)
 Tutti aprono Download Play **prima**; poi si toccano i titoli «più o meno insieme». Annotare chi entra, chi resta fermo e per quanto, chi finisce per primo.
@@ -91,19 +91,19 @@ Con FBI (solo guardare): `Titles` → cercare `0004000100FD5100` (figlio-sonda).
 
 | Se... | Allora |
 |---|---|
-| GIRO 2 e GIRO 4 passano e 4c non dà problemi | **Rete unica**: la stanza nasce con l'identità Download Play, un solo host, niente finestre; 3DS Link cambia canale se 4c ha dato problemi |
-| GIRO 2 e 4 passano, 4c rompe | rete unica + 3DS Link su canale ≥ 3 (patch al modulo, già descritta nel rapporto 01 par. 4.3) |
+| GIRO 2 e GIRO 4 passano e 4c non dà problemi | **Rete unica**: la stanza nasce con l'identità Download Play, un solo host, niente finestre; MHGU-Link cambia canale se 4c ha dato problemi |
+| GIRO 2 e 4 passano, 4c rompe | rete unica + MHGU-Link su canale ≥ 3 (patch al modulo, già descritta nel rapporto 01 par. 4.3) |
 | GIRO 2 passa, 4b strozza | rete unica ma con priorità alla stanza o carosello rallentato mentre c'è un client Download Play |
 | GIRO 2 fallisce (con i preset 2 e 0 si isola la causa) | **alternanza**: finestra Download Play a stanza vuota (M4/M2 del rapporto 01), tempi dal giro 2 |
 | GIRO 3 fallisce su un firmware | quel firmware resta fuori dal bootstrap, o beacon alternativo (con frame 4); si decide col dato del preset 0 |
-| Q7: `self.app` identico al figlio consegnato | una console che ha ricevuto 3DS Link da DLP può **ridistribuire senza ricomporre**: basta copiare il proprio .app e avvolgerlo in una CIA |
+| Q7: `self.app` identico al figlio consegnato | una console che ha ricevuto MHGU-Link da DLP può **ridistribuire senza ricomporre**: basta copiare il proprio .app e avvolgerlo in una CIA |
 | Q7: `am:net`/`romfsInit` falliscono | il figlio va rivisto prima di costruire altro (ripiego: 8 byte nell'ACI, rapporto 05 par. 3.3) |
 
 ## Dopo la sessione: roba da ripulire (si aggiunge a `DlpTest/README.md` → «DA PULIRE»)
 
 * Titoli: `0004000100FD5100` (figlio-sonda, temporaneo) e, sulle console client, `0004000000FD1100` (il CIA «interno» che la sonda installa sulla SD, titolo **e** ticket: con FBI).
 * File: `sdmc:/3ds/ChildProbe/` (log, `self.app`, copie di prova, tutto cancellabile), `sdmc:/3ds/DlpTest/` (host, peer).
-* La sonda **non** scrive in `sdmc:/3ds/3DSLink/` (controllato nel sorgente: il file «plugin» finto va in `ChildProbe/`).
+* La sonda **non** scrive in `sdmc:/3ds/MHGULink/` (controllato nel sorgente: il file «plugin» finto va in `ChildProbe/`).
 
 ---
 
@@ -150,7 +150,7 @@ Decisioni dell'utente: l'host si comporta come un host Nintendo (niente ottimizz
 
 ### Aggiunta (2026-10-19, sera): scopo ridotto all'essenziale + ritrasmissione selettiva (build MENU-20)
 
-Scopo del Download Play in 3DS Link: **uno vede 3DS Link in Download Play, lo tocca, parte l'installazione, se ne va.** Le persone entrano, scaricano e vanno via; nessuna opzione avanzata.
+Scopo del Download Play in MHGU-Link: **uno vede MHGU-Link in Download Play, lo tocca, parte l'installazione, se ne va.** Le persone entrano, scaricano e vanno via; nessuna opzione avanzata.
 Il menu ora ha solo: **0** base, **1** rete unica, **6** nodo extra, **15** rete ricreata per client, **17** stanza fissa un client alla volta, **18** coda + rete ricreata a coda vuota. Parte sul 17.
 * **Ritrasmissione selettiva (sempre accesa)**: quando un blocco e' incompleto il client manda una mappa dei frammenti mancanti; l'host rimanda solo quelli. L'ordine dei bit non e' documentato: l'host prova 5 interpretazioni in ordine, tiene la prima che fa cambiare la mappa, e se nessuna funziona torna a rimandare il blocco intero.
   Su PC (simulatore di perdita, figlio da 2,6 MB, dati identici in tutti i casi): perdita 1% → **7-9 s invece di 21,4 s** (1861 frammenti spediti contro 3480); perdita 3% → 8,6 s contro 26,4 s. Con perdita 0 nessuna differenza (6,2 s).

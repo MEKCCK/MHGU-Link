@@ -1,9 +1,9 @@
-// The decisions of the 3DS Link Installer (DlpLink/child/source/installer_logic.hpp, the very file) against real CIAs.
+// The decisions of the MHGU-Link Installer (DlpLink/child/source/installer_logic.hpp, the very file) against real CIAs.
 //   child_logic_test <fixture.cia> <tid-hex> <version-u16> [<cia> <tid-hex> <version-u16>]...
 // What it pins: a CIA is read the way tools/verify_cia.py reads it (title id, version, content count, the size the header adds up to); damaged
 // and cut-off input never crashes the reader (ASan/UBSan: run it with -fsanitize); the install policy (nothing there: install; older: update;
 // the same: leave the app alone and bring the plugin up to date; newer: touch nothing); the SD space the policy needs; which paths leave the copy of the
-// app's CIA for the app (dlp/3dslink.cia), what it costs on the card and when nothing is written and nothing is asked; what the progress bar counts;
+// app's CIA for the app (dlp/MHGULink.cia), what it costs on the card and when nothing is written and nothing is asked; what the progress bar counts;
 // when the finished screens speak of boot9.bin (per outcome, with boot9.bin there or not, on which screens) and what every combination of buttons does
 // there (the guide's key is the only one that does not leave, and only alone); the lockout across the guide; the manifest tools/make_dlp_child.sh writes;
 // the plugin magic; what each result code means on the screen; the version text. And safe_write.hpp, the code that puts the plugin and the copy of the CIA on the card,
@@ -126,7 +126,7 @@ static void TestSignatureTypes() {
         f[at + 2] = static_cast<inst::u8>(sig.type >> 8);
         f[at + 3] = static_cast<inst::u8>(sig.type);
         const size_t body = at + 4 + sig.size + sig.pad;
-        const inst::u64 tid = 0x000400000F83D100ull;
+        const inst::u64 tid = 0x000400000F83D200ull;
         for (int i = 0; i < 8; ++i) {
             f[body + 0x4C + static_cast<size_t>(i)] = static_cast<inst::u8>(tid >> (56 - 8 * i));
         }
@@ -157,7 +157,7 @@ static void TestPolicy() {
     CHECK(inst::NeedBytes(1000000, 1000000, Action::Skip, false) == 0);
 }
 
-// The copy of the app's CIA the installer leaves at sdmc:/3ds/3DSLink/dlp/3dslink.cia: when it is written, what it costs on the card, when nothing is written and
+// The copy of the app's CIA the installer leaves at sdmc:/3ds/MHGULink/dlp/MHGULink.cia: when it is written, what it costs on the card, when nothing is written and
 // nothing is asked.
 static void TestAppCopy() {
     using inst::Action;
@@ -254,7 +254,7 @@ static void TestWorkBytes() {
 static void TestBoot9Notice() {
     const int outcomes[] = {inst::OUT_NONE,   inst::OUT_INSTALLED,  inst::OUT_UPDATED,  inst::OUT_CURRENT,
                             inst::OUT_NEWER,  inst::OUT_LEFT,       inst::OUT_DOWNGRADED, inst::OUT_REPAIRED};
-    // the five outcomes that leave a working 3DS Link because of this run (the user's list); a newer one that stays, "left as it is" and "none" do not
+    // the five outcomes that leave a working MHGU-Link because of this run (the user's list); a newer one that stays, "left as it is" and "none" do not
     for (const int o : outcomes) {
         const bool good = o == inst::OUT_INSTALLED || o == inst::OUT_UPDATED || o == inst::OUT_DOWNGRADED || o == inst::OUT_REPAIRED || o == inst::OUT_CURRENT;
         CHECK(inst::LeavesWorkingApp(o) == good);
@@ -545,7 +545,7 @@ static void TestSafeWrite() {
 
     // 8. SaveCopy (the copy of the app's CIA): the folder is made, the file lands whole, a second run over the same file leaves the same file and nothing else
     {
-        const std::string sub = dir + "/dlp", copy = sub + "/3dslink.cia", copy_tmp = copy + ".part", copy_bak = copy + ".old";
+        const std::string sub = dir + "/dlp", copy = sub + "/MHGULink.cia", copy_tmp = copy + ".part", copy_bak = copy + ".old";
         const inst::Target ct = {"app copy", copy.c_str(), copy_tmp.c_str(), copy_bak.c_str(), true};
         TestHooks h;
         CHECK(!Exists(sub));
@@ -565,7 +565,7 @@ static void TestSafeWrite() {
         CHECK(!inst::SaveCopy((dir + "/missing.cia").c_str(), sub.c_str(), data.size(), ct, buf.data(), buf.size(), h4));
         CHECK(Slurp(copy) == other && !Exists(copy_tmp) && !Exists(copy_bak) && h4.Logged("fopen failed") && h4.Logged("errno"));
         // the system is closing: nothing is started (not even the folder)
-        const std::string sub2 = dir + "/dlp2", copy2 = sub2 + "/3dslink.cia", copy2_tmp = copy2 + ".part", copy2_bak = copy2 + ".old";
+        const std::string sub2 = dir + "/dlp2", copy2 = sub2 + "/MHGULink.cia", copy2_tmp = copy2 + ".part", copy2_bak = copy2 + ".old";
         const inst::Target ct2 = {"app copy", copy2.c_str(), copy2_tmp.c_str(), copy2_bak.c_str(), true};
         TestHooks h5;
         h5.cancel = true;
@@ -671,30 +671,30 @@ static void TestKeys() {
 
 static void TestManifest() {
     const inst::Manifest m = inst::ParseManifest(
-        "version=1.4.2\nversion16=1090\ntid=000400000F83D100\n3dslink.cia=635328 3f7c0e1e20a1cf8e83cf57b9c6e8b8c6d6dc57b4f2a3ae1d8a1c1d4f5b1ab0c2\n"
-        "AzaharLink.3gx=998365 6c8ab1aa8d44ca4b2bd2a8a9a27d5b9a1a0ef5e0cfb5c7e1e5d5a7a1d3c5d7e1\n");
+        "version=1.4.2\nversion16=1090\ntid=000400000F83D200\nMHGULink.cia=635328 3f7c0e1e20a1cf8e83cf57b9c6e8b8c6d6dc57b4f2a3ae1d8a1c1d4f5b1ab0c2\n"
+        "MHGULink.3gx=998365 6c8ab1aa8d44ca4b2bd2a8a9a27d5b9a1a0ef5e0cfb5c7e1e5d5a7a1d3c5d7e1\n");
     CHECK(m.version == "1.4.2" && m.version16 == 1090 && m.cia_size == 635328 && m.plugin_size == 998365 && m.complete());
-    CHECK(m.tid == 0x000400000F83D100ull && m.has_tid);
+    CHECK(m.tid == 0x000400000F83D200ull && m.has_tid);
     // no title named, or a zero one: not a package (the installer installs the title the manifest names and nothing else)
-    CHECK(!inst::ParseManifest("version=1.0.0\nversion16=1024\n3dslink.cia=10 x\nAzaharLink.3gx=20 y\n").complete());
-    CHECK(!inst::ParseManifest("version=1.0.0\nversion16=1024\ntid=0\n3dslink.cia=10 x\nAzaharLink.3gx=20 y\n").complete());
+    CHECK(!inst::ParseManifest("version=1.0.0\nversion16=1024\nMHGULink.cia=10 x\nMHGULink.3gx=20 y\n").complete());
+    CHECK(!inst::ParseManifest("version=1.0.0\nversion16=1024\ntid=0\nMHGULink.cia=10 x\nMHGULink.3gx=20 y\n").complete());
     // windows line ends, missing lines, nonsense
-    const inst::Manifest w = inst::ParseManifest("version=1.0.0\r\nversion16=1024\r\ntid=000400000F83D100\r\n3dslink.cia=10 x\r\nAzaharLink.3gx=20 y\r\n");
+    const inst::Manifest w = inst::ParseManifest("version=1.0.0\r\nversion16=1024\r\ntid=000400000F83D200\r\nMHGULink.cia=10 x\r\nMHGULink.3gx=20 y\r\n");
     CHECK(w.complete() && w.version16 == 1024 && w.cia_size == 10 && w.plugin_size == 20);
-    // The installer installs 3DS Link and nothing else. The job deletes the title the manifest names (and its ticket) before it installs, so a manifest that is complete
+    // The installer installs MHGU-Link and nothing else. The job deletes the title the manifest names (and its ticket) before it installs, so a manifest that is complete
     // but names ANOTHER title (a game, a system title, the Download Play child itself, the app of a neighbouring unique id) is refused whole: complete() alone lets it through.
-    CHECK(inst::kAppTid == 0x000400000F83D100ull);
+    CHECK(inst::kAppTid == 0x000400000F83D200ull);
     CHECK(inst::NamesApp(m) && inst::NamesApp(w));
-    CHECK(inst::NamesApp(inst::ParseManifest("version=1.0.0\nversion16=1024\ntid=000400000f83d100\n3dslink.cia=10 x\nAzaharLink.3gx=20 y\n")));   // (the case of the digits is not the title)
-    for (const char* other : {"000400000F83D200", "000400000F83D101", "000400000F83D000", "000400010F83D100", "0004000E0F83D100", "0004000000169600", "00040000001AAA00",
-                              "0004008C00169600", "0004000000033C00", "0004013000002C02", "0005000010000000", "F83D100", "00040000F83D100", "000400000F83D1000"}) {
-        const inst::Manifest o = inst::ParseManifest(std::string("version=1.0.0\nversion16=1024\ntid=") + other + "\n3dslink.cia=10 x\nAzaharLink.3gx=20 y\n");
+    CHECK(inst::NamesApp(inst::ParseManifest("version=1.0.0\nversion16=1024\ntid=000400000f83d200\nMHGULink.cia=10 x\nMHGULink.3gx=20 y\n")));   // (the case of the digits is not the title)
+    for (const char* other : {"000400000F83D200", "000400000F83D201", "000400000F83D000", "000400010F83D200", "0004000E0F83D200", "0004000000169600", "00040000001AAA00",
+                              "0004008C00169600", "0004000000033C00", "0004013000002C02", "0005000010000000", "F83D100", "00040000F83D200", "000400000F83D2000"}) {
+        const inst::Manifest o = inst::ParseManifest(std::string("version=1.0.0\nversion16=1024\ntid=") + other + "\nMHGULink.cia=10 x\nMHGULink.3gx=20 y\n");
         CHECK(o.complete() && !inst::NamesApp(o));
     }
     CHECK(!inst::NamesApp(inst::Manifest()));   // (no manifest read: no title either)
     CHECK(!inst::ParseManifest("").complete());
-    CHECK(!inst::ParseManifest("version=1.0.0\nversion16=1024\ntid=000400000F83D100\n3dslink.cia=10 x\n").complete());           // no plugin line
-    CHECK(!inst::ParseManifest("version16=1024\ntid=000400000F83D100\n3dslink.cia=0 x\nAzaharLink.3gx=20 y\n").complete());      // a zero size is no package
+    CHECK(!inst::ParseManifest("version=1.0.0\nversion16=1024\ntid=000400000F83D200\nMHGULink.cia=10 x\n").complete());           // no plugin line
+    CHECK(!inst::ParseManifest("version16=1024\ntid=000400000F83D200\nMHGULink.cia=0 x\nMHGULink.3gx=20 y\n").complete());      // a zero size is no package
     CHECK(!inst::ParseManifest("garbage without equals\n\n=\n").complete());
     CHECK(inst::ParseManifest("version16=\n").has_version16 == false);
 }

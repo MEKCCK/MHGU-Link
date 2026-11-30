@@ -63,7 +63,8 @@ std::vector<u8> BuildEapolStart(u16 association_id, ConnectionType type, const N
 // EAPoL-Logoff advertising the room's node table with `assigned_node_id` as the guest's id.
 // Record i belongs to UDS node id i + 1, node 0 is the profile host (seed + MHXX host name),
 // later slots come from `nodes` at the same index and stay empty (id 0) while disconnected.
-std::vector<u8> BuildEapolLogoff(u16 assigned_node_id, const std::vector<LdnNodeInfo>& nodes);
+std::vector<u8> BuildEapolLogoff(u16 assigned_node_id, const std::vector<LdnNodeInfo>& nodes,
+                                 const NodeInfo* self = nullptr);
 
 // NodeMap (Azahar-private packet): every connected LDN node, its MAC and its UDS node id (the
 // same ids the beacon/logoff node table assigns).

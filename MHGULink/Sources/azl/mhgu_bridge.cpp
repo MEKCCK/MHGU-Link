@@ -117,6 +117,7 @@ public:
     bool connected = false;
     bool logoff_sent = false;
     u16 assigned_id = 0;
+    std::optional<NodeInfo> self_node;
     u64 hall_ms = 0;
     u64 last_beacon_ms = 0;
     u64 last_scan_ms = 0;
@@ -155,6 +156,7 @@ public:
         connected = false;
         logoff_sent = false;
         assigned_id = 0;
+        self_node.reset();
         hall_ms = last_beacon_ms = last_scan_ms = 0;
         sequence = 0;
         game_channel = 0;
@@ -196,7 +198,9 @@ public:
         node.mac = LocalMac();
         node.node_id = 0;
         node.is_connected = 1;
-        CopyName(&node, "3DS");
+        // The GU node table carries this name; the game matches its own admission Logoff against
+        // the name it put in the EAPoL-Start, so use that one, not a placeholder.
+        CopyName(&node, self_node ? NodeName(*self_node) : std::string("3DS"));
         // The GU room advertises LDN version 1; the game's UDS version (4) would make the
         // host refuse the Connect as a different protocol.
         node.local_communication_version = hall.nodes[0].local_communication_version != 0
@@ -516,7 +520,9 @@ void MhguBridge::OnLdn(mhgu::LdnType type, const std::array<u8, 4>& from, bool b
                                                      static_cast<u8>(mhgu::kMhxxChannel),
                                                      std::move(map)));
                         }
-                        auto logoff = mhgu::BuildEapolLogoff(self, impl_->HallNodes());
+                        auto logoff = mhgu::BuildEapolLogoff(
+                            self, impl_->HallNodes(),
+                            impl_->self_node ? &*impl_->self_node : nullptr);
                         if (!logoff.empty()) {
                             out.push_back(MakePacket(WifiPacket::Type::Data, hall.bssid,
                                                      impl_->LocalMac(),
@@ -737,8 +743,11 @@ void MhguBridge::OnWifiFromGame(const WifiPacket& packet) {
             if (!GetFrameEtherType(packet.data, &ether)) return;
 
             if (ether == EtherType::EAPoL) {
-                u16 association = 0;
-                if (mhgu::ParseClientEapolStart(packet.data, &association)) {
+                EapolStart start;
+                if (mhgu::ParseClientEapolStart(packet.data, &start)) {
+                    // The game's own identity (seed + name) is what its admission Logoff must
+                    // match; keep it for the Connect name and the injected Logoff.
+                    impl_->self_node = start.node;
                     // The room Connect; the game's NodeMap + Logoff wait for the SyncNetwork
                     // answer, which names the node id the GU host assigned.
                     impl_->RequestConnect(&connect);

@@ -210,12 +210,19 @@ std::vector<u8> BuildEapolStart(u16 association_id, ConnectionType type, const N
     return GenerateEapolStartFrame(association_id, type, node);
 }
 
-std::vector<u8> BuildEapolLogoff(u16 assigned_node_id, const std::vector<LdnNodeInfo>& nodes) {
+std::vector<u8> BuildEapolLogoff(u16 assigned_node_id, const std::vector<LdnNodeInfo>& nodes,
+                                 const NodeInfo* self) {
     const std::size_t count = std::min<std::size_t>(nodes.size(), kLdnNodeMax);
     const std::size_t slots = std::max<std::size_t>(count, 2);
     std::vector<NodeInfo> table;
     if (!BuildNodeTable(nodes.data(), count, slots, &table)) {
         return {};
+    }
+    // The LDN list has no friend-code seed for a guest; the client's own EAPoL-Start does. Put
+    // that record in the admitted slot, or the game rejects the Logoff as somebody else's.
+    if (self != nullptr && assigned_node_id >= 1 && assigned_node_id <= table.size()) {
+        table[assigned_node_id - 1] = *self;
+        table[assigned_node_id - 1].network_node_id = assigned_node_id;
     }
     return GenerateEapolLogoffFrame(assigned_node_id, table, static_cast<u8>(table.size()),
                                     ConnectedCount(table));

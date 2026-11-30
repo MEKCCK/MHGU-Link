@@ -8,6 +8,8 @@
 
 Current version: **1.1.4**. Download it from the [Releases](../../releases/latest) page.
 
+> **MHXX ↔ MHGU crossplay is incomplete in this build.** A real MHXX console and MHGU can list each other's halls, but joining still fails: the Pia session does not complete and the game drops it after about 15 seconds. The LDN/UDS control plane, the admission handshake and the node table are in place; the Pia dialect translation is still being completed. The Azahar/Citra room path is unaffected.
+
 A player on a PC with Azahar, a player on a tablet with Azahar and a player on a real Nintendo 3DS can all be in the same match of the same game, over the internet.
 
 ## Contents

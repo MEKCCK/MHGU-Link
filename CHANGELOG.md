@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased — MHXX ↔ MHGU crossplay (incomplete)
+
+**Not a working release for real-console MHXX ↔ MHGU.** Both sides can list each other's halls; joining still fails because the MHXX Pia session does not complete (the game disconnects after about 15 seconds). The LDN/UDS control plane, admission and the node table are in place; the Pia dialect layer is still being completed. The Azahar/Citra room path is unchanged.
+
 ## 1.1.4 - 2026-11-22
 
 **A Download Play page in the app (join a host, prepare the game's child from your own copy), Mario Kart 7 with the real Download Play and up to eight players, Mario Party: Island Tour hosted by a console, a debug log that no longer stalls the game, and Ridge Racer 3D and Pac-Man & Galaga Dimensions starting on a New 3DS. Tried with consoles of the New 3DS family and with Azahar on a PC; not tried on an Old 3DS.**

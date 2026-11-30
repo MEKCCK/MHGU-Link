@@ -30,7 +30,11 @@ namespace {
 constexpr u16 kProxyPort = 12345;
 constexpr u64 kBeaconPeriodMs = 100;
 constexpr u64 kScanPeriodMs = 1000;
-constexpr u64 kHallMaxAgeMs = 3000;
+// The hall is a control-plane snapshot: MHGU sends SyncNetwork when its node table changes, not as a
+// heartbeat. The UDS beacons keep the session alive; expiring the hall after 3 s silently stopped
+// delivering the host's Proxy data (Pia then timed out ~15 s in). Keep it long enough for a quiet
+// hall, and let DestroyNetwork/Reset end it.
+constexpr u64 kHallMaxAgeMs = 30000;
 constexpr u64 kHostBeaconMaxAgeMs = 2000;
 constexpr u64 kHostSyncPeriodMs = 1000;
 constexpr u64 kGuestHandshakeMs = 5000;

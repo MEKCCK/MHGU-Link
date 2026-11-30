@@ -275,7 +275,9 @@ public:
         for (std::size_t i = 0; i < 10 && host_name[i] != 0; ++i)
             name.push_back(static_cast<char>(host_name[i] & 0xFF));
         CopyName(&host, name.empty() ? "MHXX" : name);
-        host.local_communication_version = 1;
+        // The GU side recognises a 3DS-originated hall with the UDS version 4;
+        // the guest Connect keeps the hall's own version (see RequestConnect).
+        host.local_communication_version = 4;
         out.nodes[0] = host;
 
         u16 highest = 1;
@@ -290,7 +292,7 @@ public:
             node.node_id = static_cast<std::int8_t>(guest.uds_id);
             node.is_connected = 1;
             CopyName(&node, guest.name);
-            node.local_communication_version = 1;
+            node.local_communication_version = 4;
             highest = std::max(highest, guest.uds_id);
         }
         out.node_count = static_cast<u8>(highest);

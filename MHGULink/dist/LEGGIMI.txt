@@ -292,15 +292,15 @@ sessioni, anche con l'host Azahar). Si comincia dalla serata TFH (passo 2: le us
 
 1. I FILE DI QUESTA CARTELLA
 ---------------------------------------------------------------------------------------------------------------------------
-  MHGULink.cia             3.043.264 byte   md5 c290fc0180712e102320efed6948bbee    MHGU-Link come app installabile (FBI): Title ID 000400000F83D200, versione 1.1.4,
+  MHGULink.cia             3.043.264 byte   md5 d971c44d88bc78308b95eb09570f8920    MHGU-Link come app installabile (FBI): Title ID 000400000F83D200, versione 1.1.4,
                                                                              costruita dallo stesso MHGULink.elf del .3dsx (DlpLink/tools/build_all.sh). E' il PACCHETTO
                                                                              UNICO: il plugin e' dentro, e l'app lo scrive in SD:/3ds/MHGULink/MHGULink.3gx da sola. E' l'UNICO
                                                                              file da consegnare per condividere MHGU-Link: il figlio per il Download Play (child.cia) NON si
                                                                              consegna, lo compone l'app (SD:/3ds/MHGULink/dlp/child.cia)
-  MHGULink.3dsx            4.406.396 byte   md5 315b2722375ee1ea81f3c98bc43cc469    l'app MHGU-Link (mostra v1.1.4; la stessa del CIA, per l'Homebrew Launcher; identica a
+  MHGULink.3dsx            4.406.396 byte   md5 94936bf02f8f60fa2056cdc5f85d226e    l'app MHGU-Link (mostra v1.1.4; la stessa del CIA, per l'Homebrew Launcher; identica a
                                                                              ConfigApp/MHGULink.3dsx del repository; porta dentro lo stesso plugin e non vuole nessun altro file;
                                                                              contiene anche il modulo di consegna dei titoli, Titles Delivery, e l'host Download Play, MHGU-Link Delivery)
-  MHGULink.3gx          1.449.977 byte   md5 1cfe3f90d35ef9486d76a7729cace5eb    NON e' un file di questa cartella: e' DENTRO i due file sopra (la risorsa che l'app
+  MHGULink.3gx          1.449.977 byte   md5 0b06d81aabce667939b60d3630882062    NON e' un file di questa cartella: e' DENTRO i due file sopra (la risorsa che l'app
                                                                              scrive in SD:/3ds/MHGULink/MHGULink.3gx: questa dimensione e questo md5 sono quelli del file che deve
                                                                              comparire sulla SD, per controllarlo; intestazione 3gx: versione 1.1.4, memoria condivisa, non privata)
   default.3gx             non c'e' piu': MHGU-Link abilita il plugin titolo per titolo e non lo usa (vedi sezione 2)

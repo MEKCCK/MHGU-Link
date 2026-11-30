@@ -187,7 +187,11 @@ public:
         node.node_id = 0;
         node.is_connected = 1;
         CopyName(&node, "3DS");
-        node.local_communication_version = 4;
+        // The GU room advertises LDN version 1; the game's UDS version (4) would make the
+        // host refuse the Connect as a different protocol.
+        node.local_communication_version = hall.nodes[0].local_communication_version != 0
+                                               ? hall.nodes[0].local_communication_version
+                                               : 1;
         *connect = node;
     }
 
@@ -269,7 +273,7 @@ public:
         for (std::size_t i = 0; i < 10 && host_name[i] != 0; ++i)
             name.push_back(static_cast<char>(host_name[i] & 0xFF));
         CopyName(&host, name.empty() ? "MHXX" : name);
-        host.local_communication_version = 4;
+        host.local_communication_version = 1;
         out.nodes[0] = host;
 
         u16 highest = 1;
@@ -284,7 +288,7 @@ public:
             node.node_id = static_cast<std::int8_t>(guest.uds_id);
             node.is_connected = 1;
             CopyName(&node, guest.name);
-            node.local_communication_version = 4;
+            node.local_communication_version = 1;
             highest = std::max(highest, guest.uds_id);
         }
         out.node_count = static_cast<u8>(highest);

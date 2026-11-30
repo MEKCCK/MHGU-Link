@@ -201,9 +201,7 @@ public:
         node.mac = LocalMac();
         node.node_id = 0;
         node.is_connected = 1;
-        // The GU node table carries this name; the game matches its own admission Logoff against
-        // the name it put in the EAPoL-Start, so use that one, not a placeholder.
-        CopyName(&node, self_node ? NodeName(*self_node) : std::string("3DS"));
+        CopyName(&node, "3DS");
         // The GU room advertises LDN version 1; the game's UDS version (4) would make the
         // host refuse the Connect as a different protocol.
         node.local_communication_version = hall.nodes[0].local_communication_version != 0
@@ -800,14 +798,6 @@ void MhguBridge::OnWifiFromGame(const WifiPacket& packet) {
             if (impl_->self_node) {
                 impl_->pia_ctx.local_word = mhgu::pia::IdentityWordFromSeed(
                     impl_->self_node->friend_code_seed);
-            }
-            if (!impl_->pia_ctx.have_host_short && impl_->have_hall) {
-                // The join request goes out before the GU accept that names its short id; the
-                // hall's host IP carries it in the same two bytes the accept would.
-                const auto& hip = impl_->hall.nodes[0].ipv4;
-                impl_->pia_ctx.host_short =
-                    static_cast<u16>((hip[3] << 8) | hip[2]);
-                impl_->pia_ctx.have_host_short = true;
             }
             mhgu::pia::XxToGu(&pia, &impl_->pia_ctx);
             if (!mhgu::ZstdRawEncode(pia.data(), pia.size(), &proxy.data)) return;

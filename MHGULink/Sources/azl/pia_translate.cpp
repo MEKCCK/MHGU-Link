@@ -191,8 +191,10 @@ std::vector<u8> Utf8ToUtf16le(const u8* begin, std::size_t size) {
 bool ExpandXxJoinRequest(std::vector<u8>* p, Context* c) {
     std::vector<u8>& b = *p;
     if (b[5] != 1 || !c->have_host_short) return false;
-    if (!WordAt(b, 36, c->local_word) || !WordAt(b, 42, c->local_word) || !WordAt(b, 54, c->local_word))
-        return false;
+    // Do not require the three words to equal the friend-code derivation: on the console the Pia
+    // identity word can differ from it, and refusing the whole packet there leaves the guest in
+    // the XX 112-byte shape forever. Size/route/tag/ports already identify the family; the word
+    // sites are mapped where they match and left alone otherwise.
     if (b[40] != kPortLow || b[41] != kPortHigh || b[46] != kPortLow || b[47] != kPortHigh) return false;
 
     std::vector<u8> out(b.begin(), b.begin() + 36);

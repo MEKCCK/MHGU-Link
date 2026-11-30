@@ -1041,6 +1041,24 @@ void UdsEngine::HandleEapolPacket(const WifiPacket& packet) {
         }
         ForgetChangedNodesLocked(before);
 
+        // The admission Logoff can list the host only: MHGU sends it before its own node table
+        // carries the joiner. A client is in the network it joined, so put itself in the table
+        // the game reads; otherwise Pia drops the session ("connection interrupted").
+        const u16 self_id = connection_status_.network_node_id;
+        if (self_id >= 1 && self_id <= max_nodes && node_info_[self_id - 1].network_node_id == 0) {
+            NodeInfo self = current_node_;
+            self.network_node_id = self_id;
+            node_info_[self_id - 1] = self;
+            connection_status_.node_bitmask |= static_cast<u16>(1u << (self_id - 1));
+            connection_status_.nodes[self_id - 1] = self_id;
+            if (connection_status_.total_nodes < self_id) {
+                connection_status_.total_nodes = static_cast<u8>(self_id);
+            }
+            if (network_info_.total_nodes < self_id) {
+                network_info_.total_nodes = static_cast<u8>(self_id);
+            }
+        }
+
         FlushRingsLocked();
         if (conn_type_ == ConnectionType::Client) {
             SetStatusLocked(NetworkStatus::ConnectedAsClient);

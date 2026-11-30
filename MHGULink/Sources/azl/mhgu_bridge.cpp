@@ -815,6 +815,22 @@ void MhguBridge::OnWifiFromGame(const WifiPacket& packet) {
                     static_cast<u16>((hip[3] << 8) | hip[2]);
                 impl_->pia_ctx.have_host_short = true;
             }
+            if (impl_->have_hall) {
+                // The GU hall's advertise carries the session-blob host id at 0x14..0x1b; the
+                // member-table fallback needs the room's node id -> fake IPv4 table.
+                std::memcpy(impl_->pia_ctx.host_id.data(),
+                            impl_->hall.advertise_data.data() + 0x14, 8);
+                impl_->pia_ctx.station_count = 0;
+                for (std::size_t i = 0; i < impl_->hall.nodes.size() &&
+                                        impl_->pia_ctx.station_count < 8; ++i) {
+                    const auto& node = impl_->hall.nodes[i];
+                    if (node.is_connected == 0) continue;
+                    auto& station =
+                        impl_->pia_ctx.stations[impl_->pia_ctx.station_count++];
+                    station.fake_ip = node.ipv4;
+                    station.uds_node_id = static_cast<u16>(i + 1);
+                }
+            }
             mhgu::pia::XxToGu(&pia, &impl_->pia_ctx);
             if (!mhgu::ZstdRawEncode(pia.data(), pia.size(), &proxy.data)) return;
             proxies.push_back(std::move(proxy));

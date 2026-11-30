@@ -14,9 +14,10 @@
 // The converters are pure: they never log, never allocate beyond the output buffer, and touch a packet only when every
 // byte of its shape gate matches, so a caller can hand them anything the room delivers. Identity words are the 4-byte
 // BE application endpoints MHXX derives from a NodeInfo friend_code_seed; a word is mapped to local_ip when it equals
-// local_word, to host_ip when it equals host_word, and to the reverse in the other direction. All-zero words and
-// addresses are the empty markers of the member table and are never rewritten. Header fields this module cannot source
-// (guest descriptor, hall advertise data) are left at their protocol defaults.
+// local_word, to host_ip when it equals host_word, and to the reverse in the other direction. Members outside those two
+// words are resolved through the caller's station table: forward by the XX node id a slot repeats at +7, reverse by the
+// fake endpoint a slot carries. All-zero words and addresses are the empty markers of the member table and are never
+// rewritten.
 #pragma once
 
 #include <array>
@@ -30,13 +31,33 @@ using u16 = std::uint16_t;
 using u32 = std::uint32_t;
 using u64 = std::uint64_t;
 
+/// One member beyond the host and the local guest, as the caller's identity map knows it. `fake_ip` is the GU endpoint
+/// the member answers on, `uds_node_id` the 1-based UDS node id the XX member table repeats in a slot's +7 byte, and
+/// `word` its XX identity word (all-zero when the caller has none).
+struct Station {
+    std::array<u8, 4> fake_ip{};
+    u16 uds_node_id = 0;
+    std::array<u8, 4> word{};
+};
+
 /// Per-peer translation state. `host_ip`/`host_word` name the GU host and `local_ip`/`local_word` the local MHXX
 /// participant (the XX guest in the forward direction); the stores are whatever the caller's identity map says.
+/// `stations` names the remaining members for the member-table conversions.
 struct Context {
     std::array<u8, 4> host_ip{}, local_ip{};
     std::array<u8, 4> host_word{}, local_word{}; ///< MH identity words, BE
     u16 host_short = 0;
     bool have_host_short = false;
+    /// GU session-blob 8-byte host id at 0x25 (control.cpp:680-681, V333:689-690). When every byte is zero the blob
+    /// keeps kGuHostIdBytes; the guest hall's advertise_data[0x14..0x1b] overrides it when known (control.cpp:3769-3770,
+    /// V333:3848).
+    std::array<u8, 8> host_id{};
+    /// The local guest's short id, the pair the GU join accept names at +42/+43; gates that accept when set
+    /// (control.cpp:3437-3438, V333:3506-3521).
+    std::array<u8, 2> guest_short{};
+    bool have_guest_short = false;
+    std::array<Station, 8> stations{};
+    u8 station_count = 0;
     std::array<u8, 6> return_gu_endpoint{}; ///< stashed from the GU join request
     std::array<u8, 2> return_gu_short{};
     bool have_return = false;

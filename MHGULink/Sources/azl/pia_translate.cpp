@@ -1,9 +1,10 @@
 // MHGU-Link - Pia payload translation (see azl/pia_translate.hpp for the family list and the shape gates).
 //
-// Every converter below follows citra-gateway/src/control.cpp byte for byte, with two deliberate reductions: the word
-// map is the caller's two identity words (there is no live SyncNetwork here to authenticate additional guests), and
-// header fields the gateway takes from the hall admission (the guest descriptor's short id, advertise_data[0x14..0x1b])
-// are left at their defaults. Nothing is logged; a packet that fails a gate is left exactly as it came in.
+// Every converter below follows citra-gateway/src/control.cpp byte for byte. The word map is the caller's two identity
+// words plus its station table: the forward member table resolves an unmapped slot by the XX node id at +7
+// (control.cpp:809-826), the reverse table resolves it by the fake endpoint the slot carries. The 8-byte GU host id is
+// the caller's (the guest hall's advertise_data), falling back to the gateway's constant. Nothing is logged; a packet
+// that fails a gate is left exactly as it came in.
 
 #include "azl/pia_translate.hpp"
 
@@ -22,6 +23,10 @@ constexpr std::array<u8, 8> kGuHostIdBytes = {0xc6, 0x23, 0xab, 0x25, 0x3e, 0x0e
 
 constexpr u8 kPortLow = 0x30;
 constexpr u8 kPortHigh = 0x39;
+
+// citra_control::kUdsMaxNodes (citra-control/include/citra_control/uds_frames.hpp:42): the 1-based node-id ceiling the
+// member-table fallback accepts.
+constexpr u8 kUdsMaxNodes = 16;
 
 bool HasMagic(const std::vector<u8>& b) {
     return b.size() >= 32 && b[0] == 0x32 && b[1] == 0xab && b[2] == 0x98 && b[3] == 0x64 && b[4] == 1;
@@ -55,6 +60,32 @@ void Store32Le(std::vector<u8>& b, std::size_t off, u32 v) {
 bool WordIsZero(const std::array<u8, 4>& w) { return (w[0] | w[1] | w[2] | w[3]) == 0; }
 
 bool IpIsZero(const std::array<u8, 4>& ip) { return (ip[0] | ip[1] | ip[2] | ip[3]) == 0; }
+
+bool AnyByteNonZero(const std::array<u8, 8>& a) {
+    return (a[0] | a[1] | a[2] | a[3] | a[4] | a[5] | a[6] | a[7]) != 0;
+}
+
+/// The caller's station for an XX node id (the value a member-table slot repeats at +7). Returns null unless the station
+/// has a non-zero fake endpoint, like the gateway's `!ip_is_zero(station.fake_ip)` in control.cpp:813-821.
+const Station* StationByNodeId(const Context& c, u8 node_id) {
+    const std::size_t n = c.station_count < c.stations.size() ? c.station_count : c.stations.size();
+    for (std::size_t i = 0; i < n; ++i) {
+        const Station& s = c.stations[i];
+        if (s.uds_node_id == node_id && !IpIsZero(s.fake_ip)) return &s;
+    }
+    return nullptr;
+}
+
+/// The caller's station for a GU fake endpoint, used to recover an identity word the gateway would authenticate against
+/// its live SyncNetwork (control.cpp:4274-4294). A station without a word cannot source one.
+const Station* StationByIp(const Context& c, const u8* ip) {
+    const std::size_t n = c.station_count < c.stations.size() ? c.station_count : c.stations.size();
+    for (std::size_t i = 0; i < n; ++i) {
+        const Station& s = c.stations[i];
+        if (!IpIsZero(s.fake_ip) && std::memcmp(s.fake_ip.data(), ip, 4) == 0 && !WordIsZero(s.word)) return &s;
+    }
+    return nullptr;
+}
 
 bool WordAt(const std::vector<u8>& b, std::size_t off, const std::array<u8, 4>& w) {
     return off + 4 <= b.size() && b[off] == w[0] && b[off + 1] == w[1] && b[off + 2] == w[2] &&
@@ -269,6 +300,9 @@ bool ShrinkGuJoinAccept(std::vector<u8>* p, Context* c) {
     if (b[5] != 0 && b[5] != 1) return false;
     if (!GateIp(b, 36, c->local_ip)) return false;
     if (b[40] != kPortLow || b[41] != kPortHigh) return false;
+    // The requester short the GU accept names at +42/+43 must be this guest's (control.cpp:3437-3438,
+    // V333:3506-3521); an unconfigured guest id never rejects.
+    if (c->have_guest_short && (b[42] != c->guest_short[0] || b[43] != c->guest_short[1])) return false;
 
     std::vector<u8> out(b.begin(), b.begin() + 36);
     out.insert(out.end(), b.begin() + 44, b.end());
@@ -341,7 +375,13 @@ bool XxToGuBlob(std::vector<u8>* p, Context* c) {
     out[33] = 0x00;
     out[34] = 0x07;
     out[35] = 0x04; // GU subcode
-    std::memcpy(out.data() + 0x25, kGuHostIdBytes.data(), kGuHostIdBytes.size());
+    // GU-only 8B host id @0x25: the guest hall's advertise_data when the caller learned it (control.cpp:3769-3770),
+    // otherwise the gateway's constant (control.cpp:680-681).
+    if (AnyByteNonZero(c->host_id)) {
+        std::memcpy(out.data() + 0x25, c->host_id.data(), c->host_id.size());
+    } else {
+        std::memcpy(out.data() + 0x25, kGuHostIdBytes.data(), kGuHostIdBytes.size());
+    }
     std::memcpy(out.data() + 0x45, b.data() + 0x45, 4); // session id is already the BE form
     out[0x49] = 0x01;
     out[0x4a] = 0x01;
@@ -444,6 +484,11 @@ bool XxToGuMemberTable(std::vector<u8>* p, Context* c) {
         } else if (!WordIsZero(c->host_word) && !IpIsZero(c->host_ip) &&
                    std::memcmp(src, c->host_word.data(), 4) == 0) {
             std::memcpy(dst, c->host_ip.data(), 4);
+        } else if (const Station* station =
+                       src[7] >= 2 && src[7] <= kUdsMaxNodes ? StationByNodeId(*c, src[7]) : nullptr) {
+            // Positional rule (control.cpp:809-826, V333:803-844): slot k lists node k+1 and repeats that node id at
+            // +7, so an unmapped word still claims the station that reports that node id.
+            std::memcpy(dst, station->fake_ip.data(), 4);
         } else {
             std::memcpy(dst, src, 4); // unknown member: keep the word
         }
@@ -489,12 +534,26 @@ bool GuToXxMemberTable(std::vector<u8>* p, Context* c) {
         if (src[4] != kPortLow || src[5] != kPortHigh || src[6] != 0x00 || src[7] != 0x00 ||
             src[8] != static_cast<u8>(i))
             return false;
-        std::memcpy(dst, src, 9);
-        if (!IpIsZero(c->host_ip) && std::memcmp(src, c->host_ip.data(), 4) == 0) {
-            std::memcpy(dst, c->host_word.data(), 4);
+        // Word source order mirrors control.cpp:4267-4294: slot 0 may name the hall's source endpoint (host), any slot
+        // may name the local guest's session endpoint, and every other occupant must resolve through the caller's
+        // station table by its fake endpoint. A slot without a source is never given an invented word.
+        const std::array<u8, 4>* word = nullptr;
+        if (i == 0 && !IpIsZero(c->host_ip) && std::memcmp(src, c->host_ip.data(), 4) == 0) {
+            word = &c->host_word;
         } else if (!IpIsZero(c->local_ip) && std::memcmp(src, c->local_ip.data(), 4) == 0) {
-            std::memcpy(dst, c->local_word.data(), 4);
+            word = &c->local_word;
+        } else if (const Station* station = StationByIp(*c, src)) {
+            word = &station->word;
         }
+        if (word == nullptr || WordIsZero(*word)) {
+            // The gateway rejects a slot it cannot authenticate against its hall; the station table is this module's
+            // only source, so an unsourceable occupant becomes the XX empty slot (00*8 + ff) instead of passing the
+            // endpoint through as an identity word.
+            dst[8] = 0xff;
+            continue;
+        }
+        std::memcpy(dst, src, 9);
+        std::memcpy(dst, word->data(), 4);
         dst[7] = static_cast<u8>(i + 1); // XX node id is 1-based
     }
     std::memcpy(out.data() + 172, b.data() + 136, 4);
@@ -541,7 +600,7 @@ bool XxToGu(std::vector<u8>* p, Context* c) {
             return false;
         }
     }
-    MapXxWord(*p, 20, *c); // sender word (the gateway's body-only scan deliberately skipped it)
+    MapXxWord(*p, 20, *c); // sender word (the gateway's body-only scan intentionally skipped it)
     ScanXxWords(*p, 32, *c);
     return true;
 }

@@ -588,12 +588,19 @@ void MhguBridge::OnProxy(const mhgu::ProxyPacket& packet) {
             }
             // The GU host's join accept is where its short id and identity word come from; keep
             // them before the packet is shrunk to XX.
-            if (plain.size() == 120 && plain[32] == 0x01 && plain[34] == 0x07 &&
-                plain[35] == 0x01) {
-                impl_->pia_ctx.host_short =
-                    static_cast<u16>((plain[53] << 8) | plain[52]);
-                impl_->pia_ctx.have_host_short = true;
-                std::memcpy(impl_->pia_ctx.host_word.data(), plain.data() + 62, 4);
+            // The GU side names its short id in the join request it sends before the guest's
+            // own request can be expanded; the accept carries it in a different field.
+            if (plain.size() == 120 && plain[32] == 0x01 && plain[34] == 0x07) {
+                if (plain[35] == 0x01) {
+                    impl_->pia_ctx.host_short =
+                        static_cast<u16>((plain[53] << 8) | plain[52]);
+                    std::memcpy(impl_->pia_ctx.host_word.data(), plain.data() + 62, 4);
+                    impl_->pia_ctx.have_host_short = true;
+                } else if (plain[35] == 0x00) {
+                    impl_->pia_ctx.host_short =
+                        static_cast<u16>((plain[56] << 8) | plain[57]);
+                    impl_->pia_ctx.have_host_short = true;
+                }
             }
             impl_->pia_ctx.host_ip = impl_->hall.nodes[0].ipv4;
             mhgu::pia::GuToXx(&plain, &impl_->pia_ctx);

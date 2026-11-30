@@ -292,7 +292,7 @@ sessioni, anche con l'host Azahar). Si comincia dalla serata TFH (passo 2: le us
 
 1. I FILE DI QUESTA CARTELLA
 ---------------------------------------------------------------------------------------------------------------------------
-  MHGULink.cia             3.050.432 byte   md5 ea49f13fadc7cdf44e11b2a0bdd4dafb    MHGU-Link come app installabile (FBI): Title ID 000400000F83D200, versione 1.1.4,
+  MHGULink.cia             3.050.432 byte   md5 952044d810f6d4e265de80daf65b92a3    MHGU-Link come app installabile (FBI): Title ID 000400000F83D200, versione 1.1.4,
                                                                              costruita dallo stesso MHGULink.elf del .3dsx (DlpLink/tools/build_all.sh). E' il PACCHETTO
                                                                              UNICO: il plugin e' dentro, e l'app lo scrive in SD:/3ds/MHGULink/MHGULink.3gx da sola. E' l'UNICO
                                                                              file da consegnare per condividere MHGU-Link: il figlio per il Download Play (child.cia) NON si

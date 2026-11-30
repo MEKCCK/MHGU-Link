@@ -15,6 +15,7 @@
 #include <vector>
 
 #include "azl/ldn_wire.hpp"
+#include "azl/pia_translate.hpp"
 #include "azl/platform.hpp"
 #include "azl/uds_frames.hpp"
 #include "azl/uds_guest.hpp"
@@ -118,6 +119,7 @@ public:
     bool logoff_sent = false;
     u16 assigned_id = 0;
     std::optional<NodeInfo> self_node;
+    mhgu::pia::Context pia_ctx;
     u64 hall_ms = 0;
     u64 last_beacon_ms = 0;
     u64 last_scan_ms = 0;
@@ -157,6 +159,7 @@ public:
         logoff_sent = false;
         assigned_id = 0;
         self_node.reset();
+        pia_ctx = mhgu::pia::Context{};
         hall_ms = last_beacon_ms = last_scan_ms = 0;
         sequence = 0;
         game_channel = 0;
@@ -585,6 +588,17 @@ void MhguBridge::OnProxy(const mhgu::ProxyPacket& packet) {
                                   &plain)) {
                 return;
             }
+            // The GU host's join accept is where its short id and identity word come from; keep
+            // them before the packet is shrunk to XX.
+            if (plain.size() == 120 && plain[32] == 0x01 && plain[34] == 0x07 &&
+                plain[35] == 0x01) {
+                impl_->pia_ctx.host_short =
+                    static_cast<u16>((plain[53] << 8) | plain[52]);
+                impl_->pia_ctx.have_host_short = true;
+                std::memcpy(impl_->pia_ctx.host_word.data(), plain.data() + 62, 4);
+            }
+            impl_->pia_ctx.host_ip = impl_->hall.nodes[0].ipv4;
+            mhgu::pia::GuToXx(&plain, &impl_->pia_ctx);
             const u8 channel = impl_->game_channel != 0 ? impl_->game_channel : 243;
             auto frame = GenerateDataPayload(plain.data(), plain.size(), channel, kLocalNodeId,
                                              kHostNodeId, impl_->sequence++);
@@ -780,7 +794,15 @@ void MhguBridge::OnWifiFromGame(const WifiPacket& packet) {
             proxy.remote_port = kProxyPort;
             proxy.protocol = 4;  // UDP
             proxy.broadcast = packet.destination_address == kBroadcastMac;
-            if (!mhgu::ZstdRawEncode(packet.data.data() + offset, size, &proxy.data)) return;
+            std::vector<u8> pia(packet.data.begin() + offset,
+                                packet.data.begin() + offset + size);
+            impl_->pia_ctx.local_ip = impl_->LocalIp();
+            if (impl_->self_node) {
+                impl_->pia_ctx.local_word = mhgu::pia::IdentityWordFromSeed(
+                    impl_->self_node->friend_code_seed);
+            }
+            mhgu::pia::XxToGu(&pia, &impl_->pia_ctx);
+            if (!mhgu::ZstdRawEncode(pia.data(), pia.size(), &proxy.data)) return;
             proxies.push_back(std::move(proxy));
         };
         handle();

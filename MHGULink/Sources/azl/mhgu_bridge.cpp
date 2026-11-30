@@ -115,6 +115,8 @@ public:
     bool have_hall = false;
     bool connecting = false;
     bool connected = false;
+    bool logoff_sent = false;
+    u16 assigned_id = 0;
     u64 hall_ms = 0;
     u64 last_beacon_ms = 0;
     u64 last_scan_ms = 0;
@@ -151,6 +153,8 @@ public:
         have_hall = false;
         connecting = false;
         connected = false;
+        logoff_sent = false;
+        assigned_id = 0;
         hall_ms = last_beacon_ms = last_scan_ms = 0;
         sequence = 0;
         game_channel = 0;
@@ -490,6 +494,37 @@ void MhguBridge::OnLdn(mhgu::LdnType type, const std::array<u8, 4>& from, bool b
                 impl_->have_hall = true;
                 impl_->hall_ms = platform::NowMs();
                 impl_->Beacon(&out, impl_->hall_ms);
+                if (type == mhgu::LdnType::SyncNetwork &&
+                    (impl_->connecting || impl_->connected) && !impl_->logoff_sent) {
+                    u16 self = 0;
+                    for (const auto& node : hall.nodes) {
+                        if (node.node_id == 0 || node.is_connected == 0) continue;
+                        if (node.mac == impl_->LocalMac() || node.ipv4 == impl_->LocalIp()) {
+                            self = static_cast<u16>(node.node_id);
+                            break;
+                        }
+                    }
+                    if (self != 0) {
+                        impl_->assigned_id = self;
+                        auto map = mhgu::BuildNodeMap(hall);
+                        if (!map.empty()) {
+                            out.push_back(MakePacket(WifiPacket::Type::NodeMap,
+                                                     impl_->LocalMac(), kBroadcastMac,
+                                                     static_cast<u8>(mhgu::kMhxxChannel),
+                                                     std::move(map)));
+                        }
+                        auto logoff = mhgu::BuildEapolLogoff(self, impl_->HallNodes());
+                        if (!logoff.empty()) {
+                            out.push_back(MakePacket(WifiPacket::Type::Data, hall.bssid,
+                                                     impl_->LocalMac(),
+                                                     static_cast<u8>(mhgu::kMhxxChannel),
+                                                     std::move(logoff)));
+                        }
+                        impl_->logoff_sent = true;
+                        impl_->connected = true;
+                        impl_->connecting = false;
+                    }
+                }
                 return;
             }
             if (type == mhgu::LdnType::Disconnect) {
@@ -679,7 +714,8 @@ void MhguBridge::OnWifiFromGame(const WifiPacket& packet) {
                                              impl_->hall.bssid, impl_->LocalMac(), packet.channel,
                                              std::move(assoc)));
                 }
-                impl_->RequestConnect(&connect);
+                // The room's Connect goes out after the game's EAPoL-Start, not at Auth: the
+                // GU host assigns the node id in its SyncNetwork answer to that Connect.
                 return;
             }
 
@@ -700,13 +736,9 @@ void MhguBridge::OnWifiFromGame(const WifiPacket& packet) {
             if (ether == EtherType::EAPoL) {
                 u16 association = 0;
                 if (mhgu::ParseClientEapolStart(packet.data, &association)) {
-                    auto logoff = mhgu::BuildEapolLogoff(kLocalNodeId, impl_->HallNodes());
-                    if (!logoff.empty()) {
-                        out.push_back(MakePacket(WifiPacket::Type::Data, impl_->hall.bssid,
-                                                 impl_->LocalMac(), packet.channel,
-                                                 std::move(logoff)));
-                    }
-                    impl_->connected = true;
+                    // The room Connect; the game's NodeMap + Logoff wait for the SyncNetwork
+                    // answer, which names the node id the GU host assigned.
+                    impl_->RequestConnect(&connect);
                     return;
                 }
                 EapolLogoff logoff;

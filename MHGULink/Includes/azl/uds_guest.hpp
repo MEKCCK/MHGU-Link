@@ -66,6 +66,12 @@ std::vector<u8> BuildEapolStart(u16 association_id, ConnectionType type, const N
 std::vector<u8> BuildEapolLogoff(u16 assigned_node_id, const std::vector<LdnNodeInfo>& nodes,
                                  const NodeInfo* self = nullptr);
 
+/// The same Logoff with the admitted slot carrying the client's own EAPoL-Start record (seed and
+/// name). Kept separate from BuildEapolLogoff so the host-role call sites keep their exact path.
+std::vector<u8> BuildEapolLogoffIdentified(u16 assigned_node_id,
+                                           const std::vector<LdnNodeInfo>& nodes,
+                                           const NodeInfo& self);
+
 // NodeMap (Azahar-private packet): every connected LDN node, its MAC and its UDS node id (the
 // same ids the beacon/logoff node table assigns).
 std::vector<u8> BuildNodeMap(const LdnNetworkInfo& hall);

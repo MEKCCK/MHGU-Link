@@ -521,7 +521,10 @@ void MhguBridge::OnLdn(mhgu::LdnType type, const std::array<u8, 4>& from, bool b
                                                      static_cast<u8>(mhgu::kMhxxChannel),
                                                      std::move(map)));
                         }
-                        auto logoff = mhgu::BuildEapolLogoff(self, impl_->HallNodes());
+                        auto logoff = impl_->self_node
+                                          ? mhgu::BuildEapolLogoffIdentified(
+                                                self, impl_->HallNodes(), *impl_->self_node)
+                                          : mhgu::BuildEapolLogoff(self, impl_->HallNodes());
                         if (!logoff.empty()) {
                             out.push_back(MakePacket(WifiPacket::Type::Data, hall.bssid,
                                                      impl_->LocalMac(),

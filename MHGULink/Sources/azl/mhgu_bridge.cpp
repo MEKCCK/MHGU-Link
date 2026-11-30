@@ -264,7 +264,11 @@ public:
         out.security_mode = 1;
         out.accept_policy = 0;
         out.has_action_frame = 1;
-        out.node_count_max = static_cast<u8>(mhgu::kLdnNodeMax);
+        // The hall's slot count is the game's own UDS limit (MHXX: 4), not the GU protocol's
+        // maximum of 8: the GU side shows it, and the guest's Connect is checked against it.
+        const u8 max_nodes = host_net.max_nodes != 0 ? host_net.max_nodes
+                                                     : static_cast<u8>(mhgu::kLdnNodeMax);
+        out.node_count_max = max_nodes;
 
         mhgu::LdnNodeInfo host;
         host.ipv4 = LocalIp();
@@ -283,7 +287,7 @@ public:
         u16 highest = 1;
         for (const auto& guest : host_guests) {
             if (guest.state != GuestState::Ready || guest.uds_id == 0 ||
-                guest.uds_id > mhgu::kLdnNodeMax) {
+                guest.uds_id > max_nodes) {
                 continue;
             }
             auto& node = out.nodes[guest.uds_id - 1];

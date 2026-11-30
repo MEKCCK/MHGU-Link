@@ -497,10 +497,12 @@ void MhguBridge::OnLdn(mhgu::LdnType type, const std::array<u8, 4>& from, bool b
                 if (type == mhgu::LdnType::SyncNetwork &&
                     (impl_->connecting || impl_->connected) && !impl_->logoff_sent) {
                     u16 self = 0;
-                    for (const auto& node : hall.nodes) {
-                        if (node.node_id == 0 || node.is_connected == 0) continue;
+                    for (std::size_t slot = 0; slot < hall.nodes.size(); ++slot) {
+                        const auto& node = hall.nodes[slot];
+                        if (node.is_connected == 0) continue;
                         if (node.mac == impl_->LocalMac() || node.ipv4 == impl_->LocalIp()) {
-                            self = static_cast<u16>(node.node_id);
+                            // The LDN slot is 0-based; nwm::UDS numbers its nodes from 1.
+                            self = static_cast<u16>(slot + 1);
                             break;
                         }
                     }
@@ -508,8 +510,9 @@ void MhguBridge::OnLdn(mhgu::LdnType type, const std::array<u8, 4>& from, bool b
                         impl_->assigned_id = self;
                         auto map = mhgu::BuildNodeMap(hall);
                         if (!map.empty()) {
+                            // The engine only takes a NodeMap from the hall's host.
                             out.push_back(MakePacket(WifiPacket::Type::NodeMap,
-                                                     impl_->LocalMac(), kBroadcastMac,
+                                                     impl_->hall.bssid, kBroadcastMac,
                                                      static_cast<u8>(mhgu::kMhxxChannel),
                                                      std::move(map)));
                         }

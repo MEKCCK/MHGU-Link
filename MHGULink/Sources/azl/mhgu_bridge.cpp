@@ -286,8 +286,7 @@ public:
 
         u16 highest = 1;
         for (const auto& guest : host_guests) {
-            if (guest.state != GuestState::Ready || guest.uds_id == 0 ||
-                guest.uds_id > max_nodes) {
+            if (guest.uds_id == 0 || guest.uds_id > max_nodes) {
                 continue;
             }
             auto& node = out.nodes[guest.uds_id - 1];
@@ -433,11 +432,23 @@ void MhguBridge::OnLdn(mhgu::LdnType type, const std::array<u8, 4>& from, bool b
                     mhgu::LdnNodeInfo node;
                     if (!mhgu::ParseNodeInfo(body.data(), body.size(), &node)) return;
                     if (impl_->host_guests.size() >= kMaxGuests) return;
+                    const u8 max_nodes = impl_->host_net.max_nodes != 0
+                        ? impl_->host_net.max_nodes
+                        : static_cast<u8>(mhgu::kLdnNodeMax);
+                    u16 id = 2;
+                    while (id <= max_nodes) {
+                        bool used = false;
+                        for (const auto& guest : impl_->host_guests) used |= guest.uds_id == id;
+                        if (!used) break;
+                        ++id;
+                    }
+                    if (id > max_nodes) return;
                     Impl::HostGuest guest;
                     guest.ip = from;
                     guest.mac = MacFor(from);
                     guest.name = LdnName(node);
                     guest.seed = GuestSeed(from);
+                    guest.uds_id = id;
                     guest.armed_ms = platform::NowMs();
                     guest.state = Impl::GuestState::AuthSent;
                     impl_->host_guests.push_back(guest);

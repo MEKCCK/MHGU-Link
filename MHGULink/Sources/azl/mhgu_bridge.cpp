@@ -801,6 +801,14 @@ void MhguBridge::OnWifiFromGame(const WifiPacket& packet) {
                 impl_->pia_ctx.local_word = mhgu::pia::IdentityWordFromSeed(
                     impl_->self_node->friend_code_seed);
             }
+            if (!impl_->pia_ctx.have_host_short && impl_->have_hall) {
+                // The join request goes out before the GU accept that names its short id; the
+                // hall's host IP carries it in the same two bytes the accept would.
+                const auto& hip = impl_->hall.nodes[0].ipv4;
+                impl_->pia_ctx.host_short =
+                    static_cast<u16>((hip[3] << 8) | hip[2]);
+                impl_->pia_ctx.have_host_short = true;
+            }
             mhgu::pia::XxToGu(&pia, &impl_->pia_ctx);
             if (!mhgu::ZstdRawEncode(pia.data(), pia.size(), &proxy.data)) return;
             proxies.push_back(std::move(proxy));

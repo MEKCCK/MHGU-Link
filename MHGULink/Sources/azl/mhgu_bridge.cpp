@@ -115,6 +115,7 @@ public:
     u64 last_beacon_ms = 0;
     u64 last_scan_ms = 0;
     u16 sequence = 0;
+    u8 game_channel = 0;  ///< the data channel the game's Pia binds (243 in MHXX)
 
     // Host role
     Role role = Role::Unknown;
@@ -148,6 +149,7 @@ public:
         connected = false;
         hall_ms = last_beacon_ms = last_scan_ms = 0;
         sequence = 0;
+        game_channel = 0;
         role = Role::Unknown;
         host_mac = Mac{};
         host_beacon_ms = 0;
@@ -518,7 +520,8 @@ void MhguBridge::OnProxy(const mhgu::ProxyPacket& packet) {
                                   &plain)) {
                 return;
             }
-            auto frame = GenerateDataPayload(plain.data(), plain.size(), 1, kLocalNodeId,
+            const u8 channel = impl_->game_channel != 0 ? impl_->game_channel : 243;
+            auto frame = GenerateDataPayload(plain.data(), plain.size(), channel, kLocalNodeId,
                                              kHostNodeId, impl_->sequence++);
             out.push_back(MakePacket(WifiPacket::Type::Data, impl_->hall.bssid, impl_->LocalMac(),
                                      static_cast<u8>(mhgu::kMhxxChannel), std::move(frame)));
@@ -699,6 +702,7 @@ void MhguBridge::OnWifiFromGame(const WifiPacket& packet) {
             if (ether != EtherType::SecureData) return;
             SecureDataHeader header;
             if (!ParseSecureDataHeader(packet.data, &header)) return;
+            impl_->game_channel = header.data_channel;
             const std::size_t offset = kLlcHeaderSize + kSecureDataHeaderSize;
             const std::size_t size = header.ActualDataSize();
             if (offset + size > packet.data.size()) return;
